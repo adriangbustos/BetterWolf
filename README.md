@@ -1,4 +1,3 @@
-<p align="center"><img src="assets/betterwolf-header.png" width="710" alt="BetterWolf: a large clock sitting behind rolling hills at dusk, with a search bar and a dock of apps below"></p>
 
 <h2 align="center">BetterWolf</h2>
 
