@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "BetterTab",
+  "name": "BetterWolf",
   "version": "1.0.0",
   "description": "A TV-style new tab page with a clock behind the mountains and a dock of your own apps.",
-  "background": {
-    "service_worker": "js/background.js"
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bettertab@local",
+      "strict_min_version": "128.0"
+    }
   },
   "chrome_url_overrides": {
     "newtab": "newtab.html"
@@ -48,10 +51,7 @@
   "permissions": [
     "storage",
     "unlimitedStorage",
-    "favicon",
-    "geolocation",
-    "identity",
-    "declarativeNetRequestWithHostAccess"
+    "geolocation"
   ],
   "host_permissions": [
     "<all_urls>"

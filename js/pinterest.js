@@ -19,9 +19,9 @@ const SCOPES = 'user_accounts:read,boards:read,pins:read';
 
 const feedCache = new Map();                  // feed url -> { at, pins }
 
-/* ---------------- links → feeds ---------------- */
+/* ---------------- links â†’ feeds ---------------- */
 
-/** "user", "@user", "user/board", or a pinterest.com profile / board link → { feed, label } (null if it isn't one). */
+/** "user", "@user", "user/board", or a pinterest.com profile / board link â†’ { feed, label } (null if it isn't one). */
 export function toFeed(input) {
   let s = String(input || '').trim().replace(/^@/, '');
   if (!s) return null;
@@ -111,10 +111,10 @@ async function tokenRequest(auth, params) {
 
 /** Opens Pinterest's sign-in window. Returns the username. */
 export async function signIn(appId, secret) {
-  if (!canSignIn()) throw new Error('Sign-in works when BetterTab runs as a Chrome extension.');
+  if (!canSignIn()) throw new Error('Sign-in works when BetterWolf runs as a Chrome extension.');
   appId = String(appId || '').trim();
   secret = String(secret || '').trim();
-  if (!appId || !secret) throw new Error('Add your app’s ID and secret first.');
+  if (!appId || !secret) throw new Error('Add your appâ€™s ID and secret first.');
   const state = crypto.getRandomValues(new Uint32Array(2)).join('');
   const url = new URL('https://www.pinterest.com/oauth/');
   url.search = new URLSearchParams({ client_id: appId, redirect_uri: redirectUrl(), response_type: 'code', scope: SCOPES, state });
@@ -154,7 +154,7 @@ async function api(path, retried = false) {
   return res.json();
 }
 
-const slug = (name) => String(name).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const slug = (name) => String(name).toLowerCase().replace(/['â€™]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 /** Feeds for the people and boards you follow (cached for a few hours). */
 export async function followingFeeds({ force = false } = {}) {

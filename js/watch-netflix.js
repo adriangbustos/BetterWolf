@@ -2,15 +2,15 @@
 // so the last title seen for each /watch/<id> is remembered. Artwork comes from the
 // box-art images on Netflix's browse pages, matched by title.
 (() => {
-  const W = window.BetterTabWatch;
-  if (!W || window.__betterTabNetflix) return;
-  window.__betterTabNetflix = true;
+  const W = window.BetterWolfWatch;
+  if (!W || window.__BetterWolfNetflix) return;
+  window.__BetterWolfNetflix = true;
 
   const ART_KEY = 'watch:netflix-art';
   const watchId = () => (location.pathname.match(/^\/watch\/(\d+)/) || [])[1] || null;
   const seen = new Map(); // watch id -> { title, ep }
 
-  // Learn title → box art while browsing.
+  // Learn title â†’ box art while browsing.
   let art = {};
   if (W.alive()) chrome.storage.local.get(ART_KEY).then((r) => { art = r[ART_KEY] || {}; }).catch(() => {});
   function learnArt() {

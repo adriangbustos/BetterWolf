@@ -47,16 +47,16 @@ const DEFAULT_SETTINGS = {
   watchHotstar: true,      // Keep watching: JioHotstar
   modesOn: true,           // false = one mode: no Chill/Work switcher
   splitModes: false,       // "Separate setups": Chill and Work keep their own settings
-  updateCheck: true,       // once a day, ask GitHub whether a newer BetterTab is out
+  updateCheck: true,       // once a day, ask GitHub whether a newer BetterWolf is out
   weatherOn: false,        // off until you turn it on (it needs a location)
   weatherUnit: 'celsius',  // 'celsius' | 'fahrenheit'
   weatherLoc: null,        // null = not set yet, { auto: true } = my location, else a city { name, lat, lon }
   clockScale: 100,     // % of the default clock size
-  clockWeight: 400,    // 200–700 (variable font)
-  clockColor: 'default', // 'default' (white, or dark on a light wallpaper) | 'white' | 'dark' | 'w0'–'w4' | 'custom'
+  clockWeight: 400,    // 200â€“700 (variable font)
+  clockColor: 'default', // 'default' (white, or dark on a light wallpaper) | 'white' | 'dark' | 'w0'â€“'w4' | 'custom'
   clockCustom: '#ffb36b',  // the colour picker's choice
-  wallBlur: 0,             // 0–20: how much the wallpaper is blurred
-  clockFade: 0,            // 0–100: how much the clock fades out toward its bottom
+  wallBlur: 0,             // 0â€“20: how much the wallpaper is blurred
+  clockFade: 0,            // 0â€“100: how much the clock fades out toward its bottom
 };
 
 // Services that can show a "Keep watching" card. To add one: a content-script
@@ -564,7 +564,7 @@ function tileFor(app) {
   if (app.icon?.kind === 'remote') img.referrerPolicy = 'strict-origin-when-cross-origin';
   img.src = iconSrc(app);
   img.addEventListener('error', () => {
-    // Brandfetch hotlink failed (blocked / removed) → fall back to the site's own icon.
+    // Brandfetch hotlink failed (blocked / removed) â†’ fall back to the site's own icon.
     if (app.icon?.kind === 'remote') {
       app.icon = null;
       app.bfMissAt = Date.now();
@@ -942,7 +942,7 @@ function setPreview() {
   }
   spin.hidden = !draft.busy;
   f.prevName.textContent = draft.name || (draft.url ? prettyName(draft.url) : 'New app');
-  f.prevSrc.textContent = draft.busy ? 'Finding the best icon…'
+  f.prevSrc.textContent = draft.busy ? 'Finding the best iconâ€¦'
     : draft.icon ? `Icon: ${SOURCE_LABEL[draft.icon.source] || draft.icon.source}`
       : 'Paste a link to find its icon';
   f.save.disabled = !!draft.busy || !f.url.value.trim();
@@ -1167,7 +1167,7 @@ function drawQuick(note) {
   }
   qIcon.classList.toggle('full', !!quick.icon);
   qBtn.disabled = quick.busy || !qUrl.value.trim();
-  const text = note || (quick.busy && !quick.custom ? 'Finding an icon…' : '');
+  const text = note || (quick.busy && !quick.custom ? 'Finding an iconâ€¦' : '');
   qNote.textContent = text;
   qNote.classList.toggle('error', !!note);
 }
@@ -1285,7 +1285,7 @@ async function renderPopular({ fan = false } = {}) {
     b.addEventListener('click', () => { if (popSet === id) return; popSet = id; renderPopular({ fan: true }); });
     sets.append(b);
   }
-  $('#popTitle').textContent = modesOn() ? `Popular apps · adding to ${profile().name}` : 'Popular apps';
+  $('#popTitle').textContent = modesOn() ? `Popular apps Â· adding to ${profile().name}` : 'Popular apps';
   const have = new Map(profile().apps.map((a) => [hostOf(a.url), a]));
   const cache = await loadPopIcons();
   const grid = $('#popGrid');
@@ -1424,7 +1424,7 @@ const SETTINGS = [
     id: 'wallpaper',
     title: 'Wallpaper',
     icon: ICON.wallpaper,
-    summary: () => `${modesOn() ? profile().name + ': ' : ''}${currentWallRec?.name || BUILTINS[profile().wallpaper]?.name || 'Mountains'}${state.settings.wallBlur ? ' · blurred' : ''}`,
+    summary: () => `${modesOn() ? profile().name + ': ' : ''}${currentWallRec?.name || BUILTINS[profile().wallpaper]?.name || 'Mountains'}${state.settings.wallBlur ? ' Â· blurred' : ''}`,
     items: [
       {
         type: 'custom',
@@ -1453,7 +1453,7 @@ const SETTINGS = [
     id: 'clock',
     title: 'Clock',
     icon: ICON.clock,
-    summary: () => (state.settings.clockMini ? 'Small, in the top bar' : `At ${currentClockTop()}% · ${state.settings.clockScale}% size`) + ` · ${state.settings.clock24 ? '24' : '12'}-hour`,
+    summary: () => (state.settings.clockMini ? 'Small, in the top bar' : `At ${currentClockTop()}% Â· ${state.settings.clockScale}% size`) + ` Â· ${state.settings.clock24 ? '24' : '12'}-hour`,
     items: [
       // Everyday: Position, Size, 24-hour time. Advanced adds Weight, Fade, Colour and the rest.
       {
@@ -1489,7 +1489,7 @@ const SETTINGS = [
     id: 'search',
     title: 'Search',
     icon: ICON.search,
-    summary: () => (!searchShown() ? (modesOn() ? `Off in ${profile().name}` : 'Off') : `${(ENGINES.find((e) => e.id === state.settings.searchEngine) || ENGINES[0]).name}${state.settings.searchApps === false ? '' : ' · finds your apps too'}`),
+    summary: () => (!searchShown() ? (modesOn() ? `Off in ${profile().name}` : 'Off') : `${(ENGINES.find((e) => e.id === state.settings.searchEngine) || ENGINES[0]).name}${state.settings.searchApps === false ? '' : ' Â· finds your apps too'}`),
     items: [
       {
         type: 'toggle', label: 'Show search bar',
@@ -1537,11 +1537,11 @@ const SETTINGS = [
     id: 'appbar',
     title: 'App bar',
     icon: ICON.bar,
-    summary: () => `${state.settings.barStyle === 'drawer' ? 'Drawer' : 'Bar'} · ${state.settings.barCount} icons · ${state.settings.barScale}% size`,
+    summary: () => `${state.settings.barStyle === 'drawer' ? 'Drawer' : 'Bar'} Â· ${state.settings.barCount} icons Â· ${state.settings.barScale}% size`,
     items: [
       {
         type: 'segment', key: 'barStyle', label: 'Style',
-        hint: () => (state.settings.barStyle === 'drawer' ? 'First apps in the bar, the arrow opens the rest' : 'Scrolls sideways when apps don’t fit'),
+        hint: () => (state.settings.barStyle === 'drawer' ? 'First apps in the bar, the arrow opens the rest' : 'Scrolls sideways when apps donâ€™t fit'),
         options: [{ value: 'bar', label: 'Bar' }, { value: 'drawer', label: 'Drawer' }],
         onChange: () => renderDock(),
       },
@@ -1566,7 +1566,7 @@ const SETTINGS = [
           label: 'Refresh icons',
           onClick: (btn) => {
             for (const a of profile().apps) { if (a.icon?.source === 'custom') continue; delete a.bfMissAt; queueIcon(a); }
-            btn.textContent = 'Refreshing…';
+            btn.textContent = 'Refreshingâ€¦';
             setTimeout(() => { btn.textContent = 'Refresh icons'; }, 1500);
           },
         }],
@@ -1615,8 +1615,8 @@ const SETTINGS = [
       type: 'toggle', key: svc.setting, label: svc.name, advanced: true, when: () => watchShown(),
       hint: {
         prime: 'Your last show with time left',
-        netflix: 'Artwork appears once you’ve browsed Netflix in this browser',
-        hotstar: 'Best effort: JioHotstar’s pages change often',
+        netflix: 'Artwork appears once youâ€™ve browsed Netflix in this browser',
+        hotstar: 'Best effort: JioHotstarâ€™s pages change often',
       }[svc.id],
       onChange: async (on) => { if (!on) await store.remove(watchKey(svc.id)); renderContinue(); },
     }))),
@@ -1626,13 +1626,13 @@ const SETTINGS = [
     title: 'Weather',
     icon: ICON.weather,
     summary: () => (state.settings.weatherOn
-      ? `${state.settings.weatherUnit === 'fahrenheit' ? '°F' : '°C'} · ${locName() || 'No location set'}`
+      ? `${state.settings.weatherUnit === 'fahrenheit' ? 'Â°F' : 'Â°C'} Â· ${locName() || 'No location set'}`
       : 'Off'),
     items: [
       { type: 'toggle', key: 'weatherOn', label: 'Show weather', hint: () => (state.settings.weatherOn && !state.settings.weatherLoc ? 'Choose a location below to see it' : 'Next to the date'), onChange: () => { refreshWeather(true); settingsUI.refresh(); } },
       {
         type: 'segment', key: 'weatherUnit', label: 'Units',
-        options: [{ value: 'celsius', label: '°C' }, { value: 'fahrenheit', label: '°F' }],
+        options: [{ value: 'celsius', label: 'Â°C' }, { value: 'fahrenheit', label: 'Â°F' }],
         onChange: () => refreshWeather(true),
       },
       { type: 'custom', render: renderLocationRow, refresh: refreshLocationRow },
@@ -1645,7 +1645,7 @@ const SETTINGS = [
     summary: () => {
       if (!modesOn()) return 'One mode';
       const n = state.profiles.length;
-      return `${n} modes · ${state.settings.splitModes ? 'separate setups' : 'shared setup'}`;
+      return `${n} modes Â· ${state.settings.splitModes ? 'separate setups' : 'shared setup'}`;
     },
     items: [
       {
@@ -1690,7 +1690,7 @@ const SETTINGS = [
     id: 'about',
     title: 'About',
     icon: ICON.about,
-    summary: () => `BetterTab ${appVersion}${updateFound ? ` · ${updateFound.version} is out` : ''}`,
+    summary: () => `BetterWolf ${appVersion}${updateFound ? ` Â· ${updateFound.version} is out` : ''}`,
     items: [
       {
         type: 'toggle', key: 'updateCheck', label: 'Tell me about new versions',
@@ -1701,12 +1701,12 @@ const SETTINGS = [
         type: 'buttons', label: 'Updates', hint: () => updateHint,
         buttons: [
           { label: 'Check now', onClick: async () => {
-            updateHint = 'Checking…'; settingsUI.refresh();
+            updateHint = 'Checkingâ€¦'; settingsUI.refresh();
             try {
               updateFound = await checkForUpdate({ force: true, ignoreDismissed: true });
-              updateHint = updateFound ? `BetterTab ${updateFound.version} is out` : `You have the latest version (${appVersion})`;
+              updateHint = updateFound ? `BetterWolf ${updateFound.version} is out` : `You have the latest version (${appVersion})`;
               if (updateFound) showUpdate({ again: true });
-            } catch { updateHint = 'Couldn’t reach GitHub. Try again later.'; }
+            } catch { updateHint = 'Couldnâ€™t reach GitHub. Try again later.'; }
             settingsUI.refresh();
           } },
           { label: 'Releases', onClick: () => window.open(`https://github.com/${REPO}/releases`, '_blank', 'noopener') },
@@ -1714,7 +1714,7 @@ const SETTINGS = [
       },
       {
         type: 'buttons', label: 'Install here', when: () => canUpdateInPlace(),
-        hint: () => (updateFolder ? `Updates install into your “${updateFolder}” folder. Update now installs the latest version from GitHub.` : 'Update now installs the latest version from GitHub. The first time, it asks for the folder BetterTab is installed in.'),
+        hint: () => (updateFolder ? `Updates install into your â€œ${updateFolder}â€ folder. Update now installs the latest version from GitHub.` : 'Update now installs the latest version from GitHub. The first time, it asks for the folder BetterWolf is installed in.'),
         buttons: [
           { label: 'Update now', kind: 'primary', onClick: async () => {
             try { updateFound = await checkForUpdate({ force: true, ignoreDismissed: true }); } catch { updateFound = null; }
@@ -1739,7 +1739,7 @@ function setClockTop(v) {
   save();
 }
 
-/** Settings → Clock → Reset: everything in the section back to how it starts, for this mode.
+/** Settings â†’ Clock â†’ Reset: everything in the section back to how it starts, for this mode.
     Position and fade go back to what the current wallpaper comes with. */
 async function resetClock() {
   if (!(await uiConfirm({ title: 'Reset the clock?', message: 'Position, size, weight, fade, colour, 24-hour time, date and small clock go back to how they started.', confirmLabel: 'Reset' }))) return;
@@ -1763,17 +1763,17 @@ async function exportBackup() {
   for (const p of all.state?.profiles || []) {
     for (const w of p.widgets || []) if (w.type === 'agenda' && w.data?.url) { w.data = { ...w.data }; delete w.data.url; }
   }
-  const blob = new Blob([JSON.stringify({ betterTab: 1, ...all }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ BetterWolf: 1, ...all }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'bettertab-backup.json';
+  a.download = 'BetterWolf-backup.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function resetEverything() {
   if (!(await uiConfirm({
     title: 'Reset everything?',
-    message: 'BetterTab goes back to brand new. Apps, modes, widgets, notes, wallpapers and settings are removed. This can’t be undone.',
+    message: 'BetterWolf goes back to brand new. Apps, modes, widgets, notes, wallpapers and settings are removed. This canâ€™t be undone.',
     confirmLabel: 'Reset everything',
     danger: true,
   }))) return;
@@ -1784,48 +1784,17 @@ async function resetEverything() {
   await removeEngine().catch(() => {});
   location.reload();
 }
-/**
- * What a backup may restore, checked before anything is saved. Only three things come in: the
- * main state (apps, modes, widgets, settings), notes, and app icons. Everything else in the file
- * (update records, sign-ins, caches) is ignored: those belong to this computer only, and a file
- * from someone else must never be able to set them (e.g. where Update now downloads from).
- * Throws when the file isn't a usable backup, so a broken file can't leave the new tab blank.
- */
-function checkBackup(data) {
-  const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
-  if (!obj(data) || !obj(data.state)) throw new Error('not a backup');
-  const st = data.state;
-  if (!Array.isArray(st.profiles) || !st.profiles.length || st.profiles.length > 20) throw new Error('no modes');
-  for (const p of st.profiles) {
-    if (!obj(p) || typeof p.id !== 'string' || !p.id || p.id.length > 60) throw new Error('bad mode');
-    if (p.apps != null && !Array.isArray(p.apps)) throw new Error('bad apps');
-    if (p.widgets != null && !Array.isArray(p.widgets)) throw new Error('bad widgets');
-    p.apps = (p.apps || []).filter((a) => obj(a) && typeof a.id === 'string' && typeof a.url === 'string');
-    p.widgets = (p.widgets || []).filter((w) => obj(w) && typeof w.id === 'string' && typeof w.type === 'string');
-    if (typeof p.name !== 'string') p.name = p.id;
-  }
-  if (st.settings != null && !obj(st.settings)) throw new Error('bad settings');
-  if (!st.profiles.some((p) => p.id === st.activeProfile)) st.activeProfile = st.profiles[0].id;
-  const out = { state: st };
-  if (obj(data.notes) && Array.isArray(data.notes.list)) {
-    out.notes = { ...data.notes, list: data.notes.list.filter((n) => obj(n) && typeof n.id === 'string') };
-  }
-  for (const [k, v] of Object.entries(data)) {
-    if (/^icon:[\w-]{1,60}$/.test(k) && typeof v === 'string' && v.startsWith('data:image/') && v.length < 3e6) out[k] = v;
-  }
-  return out;
-}
-
 async function importBackup(file) {
-  let data;
   try {
-    data = checkBackup(JSON.parse(await file.text()));
+    const data = JSON.parse(await file.text());
+    if (!data.state?.profiles) throw new Error();
+    // keep only real saved data: the main state and prefixed keys like icon:, watch:, wx:
+    for (const k of Object.keys(data)) if (k !== 'state' && !k.includes(':')) delete data[k];
+    await store.set(data);
+    location.reload();
   } catch {
-    uiAlert({ title: 'Can’t import this file', message: 'That file isn’t a backup from this new tab page, or it’s damaged. Choose a file made with Export.' });
-    return;
+    uiAlert({ title: 'Canâ€™t import this file', message: 'That file isnâ€™t a backup from this new tab page. Choose a file made with Export.' });
   }
-  await store.set(data);
-  location.reload();
 }
 
 function initSettings() {
@@ -1890,7 +1859,7 @@ function renderModeList() {
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'btn sm danger-ghost'; del.textContent = 'Delete';
     del.addEventListener('click', async () => {
-      if (!(await uiConfirm({ title: `Delete “${p.name}”?`, message: `${p.apps.length ? `Its ${p.apps.length} app${p.apps.length === 1 ? '' : 's'} and widgets are` : 'Its widgets are'} deleted too. Your other modes aren’t affected.`, confirmLabel: 'Delete mode', danger: true }))) return;
+      if (!(await uiConfirm({ title: `Delete â€œ${p.name}â€?`, message: `${p.apps.length ? `Its ${p.apps.length} app${p.apps.length === 1 ? '' : 's'} and widgets are` : 'Its widgets are'} deleted too. Your other modes arenâ€™t affected.`, confirmLabel: 'Delete mode', danger: true }))) return;
       if (state.activeProfile === p.id) await switchMode('chill');
       state.profiles = state.profiles.filter((x) => x !== p);
       delete state.modeSettings?.[p.id];
@@ -2011,7 +1980,7 @@ function readWallPalette() {
 function clockFill() {
   return clockFillFor(state.settings.clockColor || 'default', wallPalette, state.settings.clockCustom);
 }
-/** The colour actually showing: 'white', 'dark', or a colour choice ('w0'–'w4', 'custom').
+/** The colour actually showing: 'white', 'dark', or a colour choice ('w0'â€“'w4', 'custom').
     Default follows the wallpaper (dark on a light one). The small clock is only ever white or dark. */
 function clockTone() {
   const c = state.settings.clockColor || 'default';
@@ -2217,7 +2186,7 @@ async function renderWallGrid() {
       x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
       x.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (!(await uiConfirm({ title: `Delete “${it.name}”?`, message: 'Modes using it switch back to Mountains.', confirmLabel: 'Delete wallpaper', danger: true }))) return;
+        if (!(await uiConfirm({ title: `Delete â€œ${it.name}â€?`, message: 'Modes using it switch back to Mountains.', confirmLabel: 'Delete wallpaper', danger: true }))) return;
         await deleteWallpaper(it.id);
         for (const p of state.profiles) if (p.wallpaper === it.id) {
           if (p.wallClocks) delete p.wallClocks[it.id];
@@ -2253,13 +2222,13 @@ wallFile.addEventListener('change', async () => {
   wallFile.value = '';
   if (!f) return;
   const label = $('.wall-add span');
-  if (label) label.textContent = 'Adding…';
+  if (label) label.textContent = 'Addingâ€¦';
   try {
     const rec = await photoWallpaper(f);
     await putWallpaper(rec);
     useWallpaper(rec.id);
   } catch {
-    uiAlert({ title: 'Can’t use this image', message: 'Choose a JPG, PNG or WebP photo.' });
+    uiAlert({ title: 'Canâ€™t use this image', message: 'Choose a JPG, PNG or WebP photo.' });
   }
   renderWallGrid();
 });
@@ -2288,10 +2257,10 @@ async function renderEngineRow() {
   box.innerHTML = '';
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); box.append(b); return b; };
   if (installed) {
-    sub.textContent = `Turns your photo into a wallpaper with the clock behind the scene. Uses about ${MODEL_SIZE_MB} MB. Removing it keeps the wallpapers you’ve made.`;
+    sub.textContent = `Turns your photo into a wallpaper with the clock behind the scene. Uses about ${MODEL_SIZE_MB} MB. Removing it keeps the wallpapers youâ€™ve made.`;
     mk('Open', 'primary sm', openEngine);
     mk('Remove', 'ghost sm engine-remove', async () => {
-      if (!(await uiConfirm({ title: 'Remove the 3D Wallpaper Engine?', message: `Frees about ${MODEL_SIZE_MB} MB. Wallpapers you’ve made stay, and you can download it again any time.`, confirmLabel: 'Remove', danger: true }))) return;
+      if (!(await uiConfirm({ title: 'Remove the 3D Wallpaper Engine?', message: `Frees about ${MODEL_SIZE_MB} MB. Wallpapers youâ€™ve made stay, and you can download it again any time.`, confirmLabel: 'Remove', danger: true }))) return;
       await removeEngine();
       renderEngineRow();
     });
@@ -2336,8 +2305,8 @@ function closeEngine() {
 }
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.source !== engineFrame.contentWindow) return;
-  if (e.data?.type === 'bettertab-engine-close') closeEngine();
-  if (e.data?.type === 'bettertab-engine-saved') { applyWallpaper(); setTimeout(closeEngine, 700); }
+  if (e.data?.type === 'BetterWolf-engine-close') closeEngine();
+  if (e.data?.type === 'BetterWolf-engine-saved') { applyWallpaper(); setTimeout(closeEngine, 700); }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !engineOverlay.hidden) closeEngine(); });
 engineOverlay.addEventListener('click', (e) => { if (e.target === engineOverlay) closeEngine(); });
@@ -2366,8 +2335,8 @@ async function weatherCoords() {
 function paintWeather(w) {
   if (!w || !state.settings.weatherOn) { wxEl.hidden = true; return; }
   $('#wxIcon').innerHTML = iconSvg(w.code, w.isDay);
-  $('#wxTemp').textContent = `${Math.round(w.temp)}°${w.unit === 'fahrenheit' ? 'F' : 'C'}`;
-  wxEl.title = [describe(w.code), w.name].filter(Boolean).join(' · ');
+  $('#wxTemp').textContent = `${Math.round(w.temp)}Â°${w.unit === 'fahrenheit' ? 'F' : 'C'}`;
+  wxEl.title = [describe(w.code), w.name].filter(Boolean).join(' Â· ');
   wxEl.hidden = false;
   fitTopbar();
 }
@@ -2412,14 +2381,14 @@ function renderLocationRow(el) {
     <div class="city-results" id="cityResults"></div>`;
   el.querySelector('#useMyLoc').addEventListener('click', async () => {
     const btn = el.querySelector('#useMyLoc');
-    btn.disabled = true; btn.textContent = 'Finding you…';
+    btn.disabled = true; btn.textContent = 'Finding youâ€¦';
     try {
       const pos = await currentPosition();   // the browser asks for permission here
       await store.set({ 'wx:coords': pos });
       state.settings.weatherLoc = { auto: true };
       save(); refreshWeather(true);
     } catch {
-      $('#locLabel').textContent = 'Couldn’t get your location. Allow it for this page, or search a city.';
+      $('#locLabel').textContent = 'Couldnâ€™t get your location. Allow it for this page, or search a city.';
       btn.disabled = false; btn.textContent = 'Use my location';
       return;
     }
@@ -2443,7 +2412,7 @@ async function runCitySearch() {
   const q = $('#citySearch').value.trim();
   const box = $('#cityResults');
   if (q.length < 2) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="msg">Searching…</div>';
+  box.innerHTML = '<div class="msg">Searchingâ€¦</div>';
   try {
     const list = await searchCities(q);
     box.innerHTML = list.length ? '' : '<div class="msg">No places found</div>';
@@ -2463,7 +2432,7 @@ async function runCitySearch() {
       box.append(b);
     }
   } catch {
-    box.innerHTML = '<div class="msg">Couldn’t search right now. Check your connection.</div>';
+    box.innerHTML = '<div class="msg">Couldnâ€™t search right now. Check your connection.</div>';
   }
 }
 
@@ -2588,7 +2557,7 @@ function watchCard(svc, rec) {
   card.className = 'watch-card';
   card.dataset.key = svc.id;
   card.href = rec.url;
-  card.title = `Continue ${rec.title}${episodeLabel(rec) ? ' — ' + episodeLabel(rec) : ''}${rec.episodeTitle ? ': ' + rec.episodeTitle : ''}`;
+  card.title = `Continue ${rec.title}${episodeLabel(rec) ? ' â€” ' + episodeLabel(rec) : ''}${rec.episodeTitle ? ': ' + rec.episodeTitle : ''}`;
 
   const thumb = document.createElement('div');
   thumb.className = 'wc-thumb';
@@ -2621,7 +2590,7 @@ function watchCard(svc, rec) {
   title.textContent = rec.title;
   const ep = document.createElement('div');
   ep.className = 'wc-ep';
-  ep.textContent = [episodeLabel(rec) || rec.sub, timeLeft(rec.duration - rec.position)].filter(Boolean).join(' · ');
+  ep.textContent = [episodeLabel(rec) || rec.sub, timeLeft(rec.duration - rec.position)].filter(Boolean).join(' Â· ');
   const bar = document.createElement('div');
   bar.className = 'wc-bar';
   bar.innerHTML = `<span style="width:${(pct * 100).toFixed(1)}%"></span>`;
@@ -2702,7 +2671,7 @@ const widgets = createWidgetLayer({
   save,
   getSettings: () => state.settings,
   apps: { all: () => profile().apps, onBar: barApps, icon: iconSrc, changed: () => renderDock() },
-  // The other modes, for a widget's right-click "Move to …".
+  // The other modes, for a widget's right-click "Move to â€¦".
   modes: {
     others: () => (modesOn() ? state.profiles.filter((p) => p.id !== state.activeProfile).map((p) => ({ id: p.id, name: p.name })) : []),
     listOf: (id) => { const p = state.profiles.find((x) => x.id === id); return p ? (p.widgets = p.widgets || []) : null; },
@@ -2729,7 +2698,7 @@ const widgets = createWidgetLayer({
 // Look again when you come back to the tab (e.g. after opening Gmail).
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state) addGoogleFolder(); });
 // The first time Gmail accounts are found on this browser, a "Gmail accounts" widget is added
-// for them (once; remove it and it stays gone, and it's always in + → Widgets).
+// for them (once; remove it and it stays gone, and it's always in + â†’ Widgets).
 async function addGoogleFolder() {
   if (state.gaccAdded) return;
   const list = await loadGoogleAccounts().catch(() => []);
@@ -2755,9 +2724,9 @@ function hideUpdate() {
 const X_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
 const NOTE_SUB = (inPlace) => (inPlace
   ? 'Installs in a few seconds. Your settings, notes and wallpapers stay.'
-  : 'Download it, unzip it over your BetterTab folder, then press ↻ on the extensions page.');
+  : 'Download it, unzip it over your BetterWolf folder, then press â†» on the extensions page.');
 
-/** The update card: BetterTab's icon, the version change, a progress bar while it installs. */
+/** The update card: BetterWolf's icon, the version change, a progress bar while it installs. */
 async function showUpdate({ again = false } = {}) {
   if (state.settings.updateCheck === false) return;
   const rel = again ? updateFound : await checkForUpdate().catch(() => null);
@@ -2777,8 +2746,8 @@ async function showUpdate({ again = false } = {}) {
     </div>
     <p class="upd-sub"></p>
     <div class="upd-bar" hidden><span></span></div>
-    <div class="upd-btns">${inPlace ? '<button type="button" class="upd-btn primary wide" data-k="go">Update now</button>' : ''}<a class="upd-btn" target="_blank" rel="noopener" data-k="notes">What’s new</a><a class="upd-btn${inPlace ? '' : ' primary'}" target="_blank" rel="noopener" data-k="dl">Download</a></div>`;
-  el.querySelector('.upd-title').textContent = `BetterTab ${rel.version}`;
+    <div class="upd-btns">${inPlace ? '<button type="button" class="upd-btn primary wide" data-k="go">Update now</button>' : ''}<a class="upd-btn" target="_blank" rel="noopener" data-k="notes">Whatâ€™s new</a><a class="upd-btn${inPlace ? '' : ' primary'}" target="_blank" rel="noopener" data-k="dl">Download</a></div>`;
+  el.querySelector('.upd-title').textContent = `BetterWolf ${rel.version}`;
   el.querySelector('.upd-ver').textContent = appVersion ? `You have ${appVersion}` : '';
   el.querySelector('.upd-sub').textContent = NOTE_SUB(inPlace);
   el.querySelector('[data-k="notes"]').href = rel.notes;
@@ -2791,21 +2760,21 @@ async function showUpdate({ again = false } = {}) {
 
 // Before the folder picker opens (first time only): say exactly which folder to choose.
 const askForFolder = () => uiConfirm({
-  title: 'Choose your BetterTab folder',
-  message: 'Next, pick the folder BetterTab is installed in: the one you chose with “Load unpacked”, with manifest.json inside. Then allow BetterTab to edit it.\n\nNot sure where it is? Open chrome://extensions, click Details on BetterTab and look at “Loaded from”.',
+  title: 'Choose your BetterWolf folder',
+  message: 'Next, pick the folder BetterWolf is installed in: the one you chose with â€œLoad unpackedâ€, with manifest.json inside. Then allow BetterWolf to edit it.\n\nNot sure where it is? Open about:addons â†’ BetterWolf (or about:debugging â†’ This Firefox) to see where it is loaded from.',
   confirmLabel: 'Choose folder',
 });
 
-// "Update now" (js/updater.js): writes the new release into the BetterTab folder, then reloads.
+// "Update now" (js/updater.js): writes the new release into the BetterWolf folder, then reloads.
 async function runUpdate(rel, note, btn) {
   const sub = note?.querySelector('.upd-sub'), bar = note?.querySelector('.upd-bar');
-  const say = (t, bad = false) => { if (sub) { sub.textContent = t; sub.classList.toggle('upd-err', bad); } else if (bad) uiAlert({ title: 'Couldn’t update', message: t }); };
+  const say = (t, bad = false) => { if (sub) { sub.textContent = t; sub.classList.toggle('upd-err', bad); } else if (bad) uiAlert({ title: 'Couldnâ€™t update', message: t }); };
   const progress = (f) => {
     if (!bar) return;
     bar.hidden = f == null;
     if (f != null) bar.firstElementChild.style.width = `${Math.round(f * 100)}%`;
   };
-  if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Updatingâ€¦'; }
   note?.classList.add('busy');
   try {
     await installUpdate(rel, (t, f) => { say(t); progress(f); }, { beforePick: askForFolder });
@@ -2815,7 +2784,7 @@ async function runUpdate(rel, note, btn) {
     progress(null);
     if (btn) { btn.disabled = false; btn.textContent = 'Update now'; }
     if (e?.name === 'AbortError') { say(NOTE_SUB(true)); return; } // closed the folder picker
-    say(`${e?.message || 'The update didn’t finish.'} You can also use Download.`, true);
+    say(`${e?.message || 'The update didnâ€™t finish.'} You can also use Download.`, true);
   }
 }
 // After an update: a short confirmation on the next new tab.
@@ -2828,7 +2797,7 @@ async function sayUpdated() {
   el.className = 'upd-note upd-done';
   el.setAttribute('role', 'status');
   el.innerHTML = `<div class="upd-top"><img class="upd-logo" src="assets/icon48.png" alt=""><div class="upd-titles"><span class="upd-kicker upd-ok">Updated</span><b class="upd-title"></b><span class="upd-ver">Your settings, notes and wallpapers are all here.</span></div></div>`;
-  el.querySelector('.upd-title').textContent = `BetterTab ${v}`;
+  el.querySelector('.upd-title').textContent = `BetterWolf ${v}`;
   document.body.append(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 400); }, 5000);
@@ -2897,32 +2866,4 @@ async function boot() {
     loadIcons(state.profiles.flatMap((p) => p.apps)); // folders in other spots catch up too
   });
 }
-// If BetterTab can't start (saved data damaged in some unexpected way), show a way out instead of
-// a blank new tab: save a copy of what's there, or start fresh. Notes and wallpapers are kept.
-function showRecovery(err) {
-  note('BetterTab could not start', err);
-  if (document.getElementById('btRecover')) return;
-  const box = document.createElement('div');
-  box.id = 'btRecover';
-  box.className = 'bt-recover';
-  box.innerHTML = `<div class="bt-recover-card" role="alertdialog" aria-labelledby="btRecoverTitle">
-      <h2 id="btRecoverTitle">BetterTab couldn’t start</h2>
-      <p>Your saved setup looks damaged. You can keep a copy of it, then start fresh. Your notes and wallpapers stay.</p>
-      <div class="bt-recover-btns"><button type="button" data-k="save">Save a copy</button><button type="button" class="primary" data-k="fresh">Start fresh</button></div>
-    </div>`;
-  box.querySelector('[data-k="save"]').addEventListener('click', async () => {
-    const all = await store.getAll().catch(() => ({}));
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 1)], { type: 'application/json' }));
-    a.download = 'bettertab-damaged-setup.json';
-    a.click();
-  });
-  box.querySelector('[data-k="fresh"]').addEventListener('click', async () => {
-    const old = (await store.get('state').catch(() => ({}))).state;
-    await store.set({ 'broken:state': old ?? null, state: freshState() });
-    location.reload();
-  });
-  document.body.append(box);
-}
-
-boot().catch(showRecovery);
+boot();

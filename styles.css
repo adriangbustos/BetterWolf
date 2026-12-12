@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
 }
 .wall { opacity: 0; transition: opacity 1.05s var(--ease), filter .3s ease, transform .3s ease; }
-/* Wallpaper blur (Settings → Wallpaper). The picture and its cut-out blur together, and
+/* Wallpaper blur (Settings â†’ Wallpaper). The picture and its cut-out blur together, and
    grow a little so the soft edges a blur leaves stay off screen. */
 .wall { filter: blur(calc(var(--wall-blur, 0) * 1px)); transform: scale(calc(1 + var(--wall-blur, 0) * .006)); }
 .wall.ready { opacity: 1; }
@@ -70,7 +70,7 @@ body.night .night-shade { opacity: 1; }
 .time.clock-hold > * { transition: none !important; }
 .date {
   font-weight: 500;
-  font-size: calc(max(15px, var(--wall-h, 100vh) * .021) * var(--clock-scale, 1)); /* follows the wallpaper and Clock → Size */
+  font-size: calc(max(15px, var(--wall-h, 100vh) * .021) * var(--clock-scale, 1)); /* follows the wallpaper and Clock â†’ Size */
   letter-spacing: .01em;
   color: rgba(255,255,255,.92);
   text-shadow: 0 1px 12px rgba(0,0,0,.35);
@@ -649,7 +649,7 @@ dialog label.adv-mini {
 .wc-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); margin-top: 9px; overflow: hidden; }
 .wc-bar span { display: block; height: 100%; border-radius: inherit; background: #fff; }
 .wc-x {
-  /* a bare ✕ tucked inside the card's top-right corner */
+  /* a bare âœ• tucked inside the card's top-right corner */
   position: absolute; top: 7px; right: 7px;
   width: 22px; height: 22px; border-radius: 50%; padding: 0;
   border: 0; cursor: pointer;
@@ -747,7 +747,7 @@ body.night .continue:hover :is(.continue-label, .watch-card) { opacity: 1; }
 }
 
 /* =====================================================================
-   Settings panel — same frosted glass as the app bar, a shade darker.
+   Settings panel â€” same frosted glass as the app bar, a shade darker.
    No fixed colour: it takes its tint from the wallpaper behind it.
    ===================================================================== */
 dialog.settings {
@@ -860,7 +860,7 @@ dialog.settings.show-adv .s-custom.adv, dialog.settings.show-adv .s-group.adv, d
   background: rgba(255,255,255,.55); margin-left: 7px; vertical-align: middle; transform: translateY(-1px);
 }
 
-/* segmented control — same language as the mode pills */
+/* segmented control â€” same language as the mode pills */
 .s-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255,255,255,.07); flex: none; }
 .s-seg button {
   border: 0; background: none; cursor: pointer; color: rgba(255,255,255,.72);
@@ -908,7 +908,7 @@ dialog.settings input[type=range]:focus-visible::-webkit-slider-thumb { box-shad
 
 /* pieces rendered inside custom rows */
 dialog.settings .wall-grid { margin: 2px 0 0; }
-/* <details> drop-downs (3D Wallpaper Engine, the icon options, Calendar's "Using Outlook…")
+/* <details> drop-downs (3D Wallpaper Engine, the icon options, Calendar's "Using Outlookâ€¦")
    slide open and shut like the settings sections do. */
 .engine-dd, .icon-opts, .cal-other { interpolate-size: allow-keywords; }
 .engine-dd::details-content, .icon-opts::details-content, .cal-other::details-content {
@@ -955,11 +955,11 @@ dialog.settings .wall-for { margin: 2px 0 8px; }
 #nightBtn { margin-left: 10px; }
 
 /* =====================================================================
-   Widgets — same glass as the app bar, a shade darker
+   Widgets â€” same glass as the app bar, a shade darker
    ===================================================================== */
 .widget-layer {
   position: fixed; inset: 0; z-index: 4; pointer-events: none;
-  /* One grid cell and the gap, set from the window height in widgets.js. A 2×2 is two cells and a gap. */
+  /* One grid cell and the gap, set from the window height in widgets.js. A 2Ã—2 is two cells and a gap. */
   --wu: 81px;
   --wg: 18px;
 }
@@ -989,7 +989,7 @@ dialog.settings .wall-for { margin: 2px 0 8px; }
   transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease;
 }
 .widget.just-added { animation: pop .45s cubic-bezier(.2,.8,.2,1); }
-/* Press and hold to pick a widget up: it sinks in a little while you hold (widgets.js → holdToLift) */
+/* Press and hold to pick a widget up: it sinks in a little while you hold (widgets.js â†’ holdToLift) */
 .widget.holding {
   transform: scale(.97); transform-origin: center;
   box-shadow: 0 4px 14px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.06);
@@ -1222,7 +1222,7 @@ body.dragging-widget { user-select: none; cursor: grabbing; }
 .widget-layer.hidden-widgets .widget { pointer-events: none; }
 
 /* =====================================================================
-   Search — same glass as the app bar, springy motion
+   Search â€” same glass as the app bar, springy motion
    ===================================================================== */
 .search {
   --spring: cubic-bezier(.3, 1.42, .45, 1);
@@ -1256,7 +1256,7 @@ body.dragging-widget { user-select: none; cursor: grabbing; }
   100% { transform: scale(1, 1); }
 }
 
-/* closed: search icon + "Search"; open: service name ▾ │ text */
+/* closed: search icon + "Search"; open: service name â–¾ â”‚ text */
 .sr-glass-icon {
   display: grid; flex: none; order: 3; width: 17px; margin-left: 9px; color: rgba(255,255,255,.75);
   transition: opacity .2s ease, width .45s var(--spring), margin .45s var(--spring), transform .45s var(--spring);
@@ -1447,7 +1447,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .fd-empty { margin: 6px; font-size: 13px; color: rgba(255,255,255,.55); }
 .widget.fd-over { box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 18px 40px rgba(0,0,0,.35); }
 
-/* Four sizes, shared by every widget. Two 2×2 side by side make a 2×4, and 6×4 matches 4×4 in height. */
+/* Four sizes, shared by every widget. Two 2Ã—2 side by side make a 2Ã—4, and 6Ã—4 matches 4Ã—4 in height. */
 .widget.size-2x2 { width: calc(2 * var(--wu) + var(--wg)); height: calc(2 * var(--wu) + var(--wgy, var(--wg))); }
 .widget.size-4x2 { width: calc(4 * var(--wu) + 3 * var(--wg)); height: calc(2 * var(--wu) + var(--wgy, var(--wg))); }
 .widget.size-2x4 { width: calc(2 * var(--wu) + var(--wg)); height: calc(4 * var(--wu) + 3 * var(--wgy, var(--wg))); }
@@ -1713,7 +1713,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .wxw-hours:empty { display: none; }
 
 /* How each widget uses the four sizes. New widgets only need to fill .w-body. */
-/* 2×2 and 2×4 are one small widget tall; 4×4 and 6×4 are two. */
+/* 2Ã—2 and 2Ã—4 are one small widget tall; 4Ã—4 and 6Ã—4 are two. */
 .widget.size-2x2 .wxw-temp { margin-top: 2px; font-size: 40px; }
 .widget.size-2x2 .wxw-name, .widget.size-2x2 .wxw-cond { font-size: 13px; }
 .widget.size-2x2 .wxw-top { grid-template-columns: 1fr; gap: 4px; }
@@ -1815,7 +1815,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 
 
 /* ---------- Calendar (weekly / monthly) ---------- */
-/* Sized from the widget itself (cqmin), so the same design works at 4×4, 2×4 and 2×2. */
+/* Sized from the widget itself (cqmin), so the same design works at 4Ã—4, 2Ã—4 and 2Ã—2. */
 .cal { flex: 1; min-height: 0; container-type: size; display: flex; flex-direction: column; color: #fff; }
 .cal > * { flex: none; --u: min(1cqw, 1.45cqh); } /* one design unit, from the widget's size */
 .cal-top { display: flex; align-items: center; gap: calc(var(--u) * 3); }
@@ -1878,8 +1878,8 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .cal[data-view="month"] .cal-d i { bottom: calc(var(--u) * -.4); width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); margin-left: calc(var(--u) * -.55); }
 .cal[data-view="month"] .cal-d.sel.marked i { background: #1d1d1f; } /* the dot sits inside the white square here */
 .cal[data-view="month"] .cal-foot { padding-top: calc(var(--u) * 2); }
-/* Short widgets (2×4): drop the footer, the week fills the space */
-/* Short (2×4): no tabs bar or footer (switch views in settings), the week fills the space */
+/* Short widgets (2Ã—4): drop the footer, the week fills the space */
+/* Short (2Ã—4): no tabs bar or footer (switch views in settings), the week fills the space */
 @container (max-height: 170px) {
   .cal > * { --u: min(1cqw, 2.1cqh); }
   .cal-top, .cal-foot { display: none; }
@@ -1887,14 +1887,14 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
   .cal[data-view="month"] .cal-head { display: none; }
   .cal[data-view="month"] .cal-days { --u: min(1cqw, 1.25cqh); }
 }
-/* Small (2×2): no tabs bar, everything a little larger (switch views in settings) */
+/* Small (2Ã—2): no tabs bar, everything a little larger (switch views in settings) */
 @container (max-width: 220px) {
   .cal > * { --u: 1.32cqw; }
   .cal-top { display: none; }
   .cal-head { margin-top: 0; }
 }
 
-/* "Frost": the calendar's own (default) theme — frosted grey glass */
+/* "Frost": the calendar's own (default) theme â€” frosted grey glass */
 .widget.type-calendar.theme-own {
   background: linear-gradient(150deg, rgba(226,226,230,.82) 0%, rgba(184,184,189,.84) 50%, rgba(148,148,154,.88) 100%);
   border-color: rgba(255,255,255,.4);
@@ -1906,7 +1906,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 
 
 /* ---------- Pomodoro ---------- */
-/* Sized from the widget (cq units): the same design at 2×2, 2×4 and 4×4. */
+/* Sized from the widget (cq units): the same design at 2Ã—2, 2Ã—4 and 4Ã—4. */
 .type-pomodoro .w-body { padding: 0; }
 .pm {
   --u: 1cqmin; --accent: #3393f8; flex: 1; min-height: 0; container-type: size; position: relative;
@@ -1946,7 +1946,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .pm-skip:hover { color: #fff; }
 .pm-skip:hover svg { transform: translateX(calc(var(--u) * 1)); }
 .pm-task, .pm-meta { display: none; }
-/* Tall sizes (4×4): room for the focus task and today's count */
+/* Tall sizes (4Ã—4): room for the focus task and today's count */
 @container (min-height: 260px) {
   .pm > * { --u: min(.8cqw, .8cqh); }
   .pm-task:not([hidden]) {
@@ -1969,7 +1969,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
   box-shadow: 0 18px 44px rgba(0,0,0,.35);
 }
 .widget.type-pomodoro { border-color: transparent; }
-/* − value + stepper in widget settings */
+/* âˆ’ value + stepper in widget settings */
 .w-stepper { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.07); flex: none; }
 .w-menu .w-stepper button { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 50%; font: 500 16px/1 Inter, system-ui, sans-serif; color: #fff; text-align: center; }
 .w-menu .w-stepper button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
@@ -2418,7 +2418,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .widget.type-forecast.size-2x4 .wx2-day { font-size: calc(var(--u) * 4); }
 .widget.type-forecast.size-2x2 .wx2-icon { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
 
-/* Weather 2×2: more air. Place and icon on top, the temperature, then condition and range at the bottom. */
+/* Weather 2Ã—2: more air. Place and icon on top, the temperature, then condition and range at the bottom. */
 .widget.type-forecast.size-2x2 .wx2 { --u: min(1.9cqw, 1.9cqh); padding: calc(var(--u) * 6.5); }
 .widget.type-forecast.size-2x2 .wx2-top {
   display: grid; height: 100%; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr auto auto;
@@ -2432,7 +2432,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .widget.type-forecast.size-2x2 .wx2-cond { grid-area: cond; text-align: left; font-size: calc(var(--u) * 4.2); }
 .widget.type-forecast.size-2x2 .wx2-hl { grid-area: hl; text-align: left; font-size: calc(var(--u) * 3.9); margin-top: calc(var(--u) * 1); }
 
-/* Weather 2×4: fewer, roomier pieces — two tiles and three days. */
+/* Weather 2Ã—4: fewer, roomier pieces â€” two tiles and three days. */
 .widget.type-forecast.size-2x4 .wx2 { padding: calc(var(--u) * 6.5) calc(var(--u) * 6.5); gap: calc(var(--u) * 4.5); }
 .widget.type-forecast.size-2x4 .wx2-tile:nth-child(n + 3) { display: none; }
 .widget.type-forecast.size-2x4 .wx2-tile { padding: calc(var(--u) * 3.2) calc(var(--u) * 3.6); gap: calc(var(--u) * .8); }
@@ -2456,7 +2456,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .nt-star:hover { color: #fff; }
 .nt-star[aria-pressed="true"], .nt-star-main[aria-pressed="true"] { color: #ffc531; }
 .nt-star[aria-pressed="true"] svg, .nt-star-main[aria-pressed="true"] svg { fill: currentColor; }
-.nt-item.starred:not(:hover) .nt-star { right: 8px; } /* alone at the edge until hover brings the ✕ */
+.nt-item.starred:not(:hover) .nt-star { right: 8px; } /* alone at the edge until hover brings the âœ• */
 .nt-star { transition: opacity .15s, color .15s, right .2s cubic-bezier(.2,.8,.2,1); }
 .nt-group { list-style: none; padding: 12px 12px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: rgba(255,255,255,.45); }
 .nt-group:first-child { padding-top: 2px; }
@@ -2531,7 +2531,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .nw-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .widget.size-2x4 .nw-count, .widget.size-2x2 .nw-count { display: none; }
 
-/* Settings → Show date off */
+/* Settings â†’ Show date off */
 body.no-date #dateText { display: none; }
 body.no-date .wx-sep { display: none; }
 
@@ -2547,7 +2547,7 @@ body.no-date .wx-sep { display: none; }
 .widget-card:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .toggle::after { transition-duration: .01s; } }
 
-/* Weather 4×2: the same room on every side, a little less packed */
+/* Weather 4Ã—2: the same room on every side, a little less packed */
 .widget.type-forecast.size-4x2 .wx2 { --u: min(.92cqw, 1.6cqh); padding: calc(var(--u) * 5.4); gap: calc(var(--u) * 2.2); }
 .widget.type-forecast.size-4x2 .wx2-hours { padding-top: calc(var(--u) * 2.2); }
 
@@ -2633,7 +2633,7 @@ body.wall-light-bottom .continue-label { transition: color .5s ease, opacity .3s
 .tw-badge.prio::before { margin: 0; width: 8px; height: 8px; border-radius: 2px; }
 .tw-badge.prio.p-top::before { box-shadow: 0 -3px 0 -1px currentColor; }
 .tw-side { max-width: 52%; }
-/* second line: ref · who, then the badges */
+/* second line: ref Â· who, then the badges */
 .tw-meta { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
 .tw-meta .tw-sub { flex: 0 1 auto; min-width: 0; }
 .tw-meta .tw-badge { flex: none; }
@@ -2661,7 +2661,7 @@ body.wall-light-bottom .continue-label { transition: color .5s ease, opacity .3s
 /* ---------- built-in wallpapers cut out with a mask (the hills in front of the clock) ---------- */
 .wall-fg { -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 50% 42%; mask-position: 50% 42%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
-/* ---------- clock colour (Settings → Clock) ---------- */
+/* ---------- clock colour (Settings â†’ Clock) ---------- */
 /* A chosen colour wins over the automatic dark text for light wallpapers. The clock runs from a
    lighter shade at the top through the colour to a deeper shade at the bottom, with a soft glow
    of the same colour, so it shines instead of looking flat. The date takes a light tint of it. */
@@ -2710,7 +2710,7 @@ dialog.settings .s-off { opacity: .35; filter: saturate(.4); }
 }
 .cc-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; border-radius: 50%; }
 
-/* Fade at the bottom (Settings → Clock): the digits melt into the scene instead of
+/* Fade at the bottom (Settings â†’ Clock): the digits melt into the scene instead of
    meeting the hills with a hard line. The digits' ink runs from .24em to 1.05em of the box
    (Oswald, line-height 1, .1em top padding); the fade never reaches fully clear before the
    digits end, so they are never cut, only faded. */
@@ -2720,7 +2720,7 @@ body:not(.clock-mini) .clock {
 }
 body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-image: none; }
 
-/* ---------- long hints tucked behind an ⓘ (settings-ui.js → tidyHints) ---------- */
+/* ---------- long hints tucked behind an â“˜ (settings-ui.js â†’ tidyHints) ---------- */
 .s-tipped { position: relative; }
 .s-tipped > .s-hint { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
 .s-info {
@@ -2782,29 +2782,17 @@ body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-ima
 .gm-logo { display: grid; place-items: center; width: 30px; height: 30px; flex: none; }
 .gm-logo svg { width: 30px; height: 30px; display: block; }
 .gm-title { flex: 1; font: 500 22px Inter, system-ui, sans-serif; letter-spacing: -.02em; }
-/* Refresh: hidden until you hover the widget (or tab to it), and quiet even then */
-.gm-refresh {
-  width: 26px; height: 26px; flex: none; margin-right: -4px; padding: 0; border: 0; border-radius: 50%;
-  display: grid; place-items: center; background: none; color: inherit; cursor: pointer;
-  opacity: 0; transition: opacity .18s ease, background .15s ease;
-}
-.widget:hover .gm-refresh, .gm-refresh:focus-visible { opacity: .4; }
-.gm-refresh:hover, .gm-refresh:focus-visible { opacity: .75 !important; background: rgba(127,127,127,.14); outline: none; }
-.gm-refresh.spin { opacity: .6; }
-.gm-refresh.spin svg { animation: gm-spin .8s linear infinite; }
-@keyframes gm-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .gm-refresh.spin svg { animation: none; } }
 .gm-list { list-style: none; margin: 0; padding: 0 6px 6px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .gm-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
 .gm-list[hidden] { display: none; }
 .gm-item { position: relative; margin-bottom: 2px; }
 /* rounded rows: the hover sits inside the card like a pill, not edge to edge */
 .gm-row { display: block; padding: 9px 10px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .15s ease, padding .15s ease; }
-/* room for the × only while it shows */
+/* room for the Ã— only while it shows */
 .gm-item:hover .gm-row, .gm-item:focus-within .gm-row { padding-right: 32px; }
 .gm-row:hover, .gm-row:focus-visible { background: rgba(127,127,127,.12); outline: none; }
 .gm-row:focus-visible { box-shadow: inset 0 0 0 2px rgba(66,133,244,.55); }
-/* One size for every address, small enough for most to fit; a longer one is cut off with … (the full address is in its tooltip) */
+/* One size for every address, small enough for most to fit; a longer one is cut off with â€¦ (the full address is in its tooltip) */
 .gm-mail { display: block; min-width: 0; font-size: 12px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-mail b { font-weight: 600; }
 .gm-mail span { opacity: .55; }
@@ -2828,7 +2816,7 @@ body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-ima
 .type-gaccounts.theme-own .gm-title { color: #5f6368; }
 .fd-grid[hidden] { display: none; }
 
-/* ---------- "A new version is out" (app.js → showUpdate) ---------- */
+/* ---------- "A new version is out" (app.js â†’ showUpdate) ---------- */
 .upd-note {
   position: fixed; left: 16px; bottom: 16px; z-index: 30; box-sizing: border-box;
   width: min(340px, calc(100vw - 32px)); padding: 16px; border-radius: 22px;
@@ -2872,20 +2860,7 @@ body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-ima
 }
 .upd-x:hover { background: rgba(255,255,255,.12); color: #fff; }
 .upd-note.busy .upd-x { visibility: hidden; }
-/* lines in a confirm dialog can break (e.g. the "Choose your BetterTab folder" steps) */
+/* lines in a confirm dialog can break (e.g. the "Choose your BetterWolf folder" steps) */
 .ui-pop p { white-space: pre-line; }
 @media (prefers-reduced-motion: reduce) { .upd-note { transition-duration: .01s; } }
 /* "Update now": progress and errors show in the notice's own line */
-
-/* ---------- recovery screen (app.js → showRecovery): only if BetterTab can't start ---------- */
-.bt-recover { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: rgba(6, 10, 12, .72); }
-.bt-recover-card {
-  width: min(380px, 100%); padding: 22px; border-radius: 22px; color: #fff;
-  background: rgba(20, 26, 28, .96); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.5);
-  font: 14px/1.5 Inter, system-ui, sans-serif;
-}
-.bt-recover-card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 650; }
-.bt-recover-card p { margin: 0 0 18px; color: rgba(255,255,255,.72); }
-.bt-recover-btns { display: flex; gap: 8px; justify-content: flex-end; }
-.bt-recover-btns button { padding: 8px 14px; border-radius: 999px; border: 0; cursor: pointer; font: 600 13px Inter, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.12); }
-.bt-recover-btns button.primary { background: #fff; color: #111; }

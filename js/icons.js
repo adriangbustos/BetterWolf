@@ -19,7 +19,8 @@
 // opaque rounded-square background so every icon looks like an app icon.
 
 const SIZE = 256;
-const hasChrome = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL;
+// Chrome's own favicon cache (/_favicon/) doesn't exist in Firefox.
+const hasChrome = typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getURL && !globalThis.browser;
 
 // Bump when the lookup order changes so older cached icons get re-checked.
 export const ICON_PIPELINE = 4;

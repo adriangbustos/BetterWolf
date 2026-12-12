@@ -7,8 +7,8 @@
 // copy of the current title's page (fetched once per title) and only used when its
 // title matches what's playing.
 (() => {
-  if (window.__betterTabPrime) return;
-  window.__betterTabPrime = true;
+  if (window.__BetterWolfPrime) return;
+  window.__BetterWolfPrime = true;
 
   const KEY = 'watch:prime';
   const MIN_LENGTH = 5 * 60;      // ignore trailers and ads (< 5 min)
@@ -35,13 +35,13 @@
 
   function cleanTitle(t) {
     return clean(t)
-      .replace(/^\s*(Prime Video|Amazon\.[a-z.]+)\s*[:|–-]\s*/i, '')
-      .replace(/\s*[|–]\s*(Prime Video|Amazon\.[a-z.]+).*$/i, '')
+      .replace(/^\s*(Prime Video|Amazon\.[a-z.]+)\s*[:|â€“-]\s*/i, '')
+      .replace(/\s*[|â€“]\s*(Prime Video|Amazon\.[a-z.]+).*$/i, '')
       .replace(/\s+-\s+(Prime Video|Amazon\.[a-z.]+).*$/i, '')
       .replace(/^Watch\s+/i, '')
       .trim();
   }
-  // "The Boys - Season 3" vs "The Boys" → same show
+  // "The Boys - Season 3" vs "The Boys" â†’ same show
   const sameTitle = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x.includes(y) || y.includes(x)); };
 
   // The main programme is the longest video that has actually started.
@@ -88,13 +88,13 @@
     return '';
   }
 
-  // "Season 3, Ep. 2 Payback" · "Season 1 Episode 3: Pilot" · "S3:E2 Payback" · "Ep. 4 Title"
+  // "Season 3, Ep. 2 Payback" Â· "Season 1 Episode 3: Pilot" Â· "S3:E2 Payback" Â· "Ep. 4 Title"
   function parseEpisode(s) {
     s = clean(s);
-    let m = s.match(/Season\s*(\d+)\s*[,:·.\-]?\s*Ep(?:isode|\.)?\s*(\d+)\s*[:.·\-–]?\s*(.*)$/i)
-      || s.match(/\bS(\d+)\s*[:.,]?\s*E(\d+)\b\s*[:.·\-–]?\s*(.*)$/i);
+    let m = s.match(/Season\s*(\d+)\s*[,:Â·.\-]?\s*Ep(?:isode|\.)?\s*(\d+)\s*[:.Â·\-â€“]?\s*(.*)$/i)
+      || s.match(/\bS(\d+)\s*[:.,]?\s*E(\d+)\b\s*[:.Â·\-â€“]?\s*(.*)$/i);
     if (m) return { season: +m[1], episode: +m[2], episodeTitle: clean(m[3]).slice(0, 80) };
-    m = s.match(/\bEp(?:isode|\.)\s*(\d+)\s*[:.·\-–]?\s*(.*)$/i);
+    m = s.match(/\bEp(?:isode|\.)\s*(\d+)\s*[:.Â·\-â€“]?\s*(.*)$/i);
     if (m) return { season: null, episode: +m[1], episodeTitle: clean(m[2]).slice(0, 80) };
     return null;
   }
@@ -126,7 +126,7 @@
     const title = cleanTitle(live || info?.title || document.title) || 'Prime Video';
     const showTitle = title.replace(/\s*-\s*Season\s*\d+.*$/i, '');
 
-    // Artwork must belong to the title that's playing — never reuse a stale one.
+    // Artwork must belong to the title that's playing â€” never reuse a stale one.
     let poster = '';
     if (info?.poster && (!live || sameTitle(info.title, live))) poster = info.poster;
     else poster = posterByTitle.get(norm(showTitle)) || '';
@@ -152,7 +152,7 @@
     if (!v) return;
     const now = Date.now();
     const key = location.pathname + '|' + playerTitle();
-    const changed = key !== lastKey;           // new title started → save right away
+    const changed = key !== lastKey;           // new title started â†’ save right away
     if (!force && !changed && now - lastSave < SAVE_EVERY) return;
     saving = true;
     try {

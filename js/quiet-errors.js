@@ -11,7 +11,7 @@
 //
 // Imported first by app.js and engine.js.
 
-export const note = (...args) => console.debug('[BetterTab]', ...args);
+export const note = (...args) => console.debug('[BetterWolf]', ...args);
 
 const EXPECTED = /abort|network|failed to fetch|load failed|timed? ?out|decode|not ?allowed|quota|offline/i;
 const expected = (reason) => reason?.name === 'AbortError' || EXPECTED.test(`${reason?.name || ''} ${reason?.message || reason || ''}`);

@@ -1,9 +1,9 @@
 // Wallpapers (IndexedDB) and the downloadable 3D Wallpaper Engine model (Cache Storage).
-// Shared by the new tab page and the engine page — both run on the extension's origin.
+// Shared by the new tab page and the engine page â€” both run on the extension's origin.
 
 /* ---------------- wallpapers ---------------- */
 
-const DB_NAME = 'bettertab';
+const DB_NAME = 'BetterWolf';
 const DB_VERSION = 1;
 const STORE = 'wallpapers';
 
@@ -45,11 +45,11 @@ export async function listWallpapers() {
 
 /* ---------------- engine model ---------------- */
 
-// Depth Anything V2 Small (Apache-2.0), 8-bit quantised ONNX export — about 27 MB.
+// Depth Anything V2 Small (Apache-2.0), 8-bit quantised ONNX export â€” about 27 MB.
 // "model_quantized" is the variant Transformers.js uses by default in browsers.
 export const MODEL_URL = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx';
 export const MODEL_SIZE_MB = 27;
-const CACHE = 'bettertab-engine-v2';
+const CACHE = 'BetterWolf-engine-v2';
 const OLD_CACHES = [];
 
 export async function engineInstalled() {
@@ -61,7 +61,7 @@ export async function engineInstalled() {
   }
 }
 
-/** Download the model once, reporting progress (0–1). Resolves when cached. */
+/** Download the model once, reporting progress (0â€“1). Resolves when cached. */
 export async function downloadEngine(onProgress = () => {}, signal) {
   const res = await fetch(MODEL_URL, { signal, credentials: 'omit' });
   if (!res.ok || !res.body) throw new Error(`Download failed (${res.status})`);
