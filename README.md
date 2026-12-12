@@ -1,4 +1,3 @@
-
 <h2 align="center">BetterWolf</h2>
 
 <p align="center"><b>A new tab that feels like a quiet place, not another to-do list.</b></p>
@@ -6,6 +5,10 @@
 <p align="center">
   <img src="https://img.shields.io/badge/LibreWolf-161-00acff" alt="LibreWolf 161">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <img src="assets/Screenshot-294.png" alt="BetterWolf screenshot">
 </p>
 
 ---
