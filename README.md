@@ -28,7 +28,7 @@ Not affiliated with or endorsed by the original author. No warranty, use at your
 - The "open your extensions page" message points at `about:addons`.
 - The package is built with `build-xpi.ps1`, which writes forward-slash paths inside the archive. Windows zip tools write backslashes, and the result is an add-on that installs and then renders a blank page.
 
-Nothing else is touched: same files, same features, same storage format.
+The port also keeps the search layout fixed while it opens and checks Gmail account slots independently. Pinterest has been removed from the add-widget choices. Existing public-link Pinterest widgets remain usable. Backup import keeps unrecognized fields instead of discarding them.
 
 ## Install
 
@@ -37,6 +37,14 @@ Nothing else is touched: same files, same features, same storage format.
 3. `about:addons` → gear icon (top right) → **Install Add-on From File…** → pick `BetterWolf.xpi`.
 4. Give it site access, or app icons and weather stay empty: Extensions button (puzzle icon) → BetterWolf → **Always allow on every website** (or just the sites you use).
 5. Open a new tab.
+
+## Update an installed copy
+
+1. In BetterWolf Settings → About → **Local update**, download the latest `BetterWolf.xpi`.
+2. Open `about:addons`, choose the gear menu → **Install Add-on From File…**, and select the downloaded XPI.
+3. Install it over the existing BetterWolf add-on. **Do not remove BetterWolf first.** The XPI keeps the same add-on ID (`bettertab@local`), so Firefox updates the existing installation and retains its settings, notes, and wallpapers.
+
+The add-on cannot install its own XPI in LibreWolf. This short manual step uses LibreWolf’s add-on manager.
 
 ## Build the package yourself
 
@@ -62,8 +70,6 @@ The UUID belongs to one browser profile. If you remove and reinstall the add-on,
 
 ## What does not work here
 
-- **Update now.** It needs a folder picker that the browser does not provide. To update, rebuild the XPI and reinstall; your apps, notes and settings stay, they live in the browser.
-- **Pinterest sign-in.** The add-on does not request the `identity` permission. GitHub, GitLab and Jira widgets are unaffected.
 - **Private windows**, unless you allow the add-on on its card in `about:addons`.
 
 ## Trying it without installing

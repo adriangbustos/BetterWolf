@@ -13,8 +13,7 @@ import { flip, exit, measure, play, reducedMotion } from './motion.js';
 import { openNotes, NOTES_ICON } from './notes.js';
 import { setClock24 } from './timefmt.js';
 import { loadGoogleAccounts } from './google-widget.js';
-import { checkForUpdate, dismissUpdate, currentVersion, REPO } from './updates.js';
-import { canUpdateInPlace, installUpdate, forgetFolder, folderName, JUST_UPDATED } from './updater.js';
+import { checkForUpdate, dismissUpdate, currentVersion, REPO, XPI_URL } from './updates.js';
 import { pictureColors, clockFillFor, swatchBg, BASE_SWATCHES } from './palette.js';
 
 // Built-in Notes app: a tile like any other, opening the notes overlay (newtab.html#notes).
@@ -1060,8 +1059,8 @@ const POPULAR = {
     ['YouTube', 'https://www.youtube.com/'], ['Netflix', 'https://www.netflix.com/'], ['Prime Video', 'https://www.primevideo.com/'],
     ['Spotify', 'https://open.spotify.com/'], ['Instagram', 'https://www.instagram.com/'], ['WhatsApp', 'https://web.whatsapp.com/'],
     ['YouTube Music', 'https://music.youtube.com/'], ['X', 'https://x.com/'], ['Reddit', 'https://www.reddit.com/'],
-    ['Twitch', 'https://www.twitch.tv/'], ['Disney+', 'https://www.disneyplus.com/'], ['JioHotstar', 'https://www.hotstar.com/'],
-    ['Crunchyroll', 'https://www.crunchyroll.com/'], ['Apple TV', 'https://tv.apple.com/'], ['Pinterest', 'https://www.pinterest.com/'],
+    ['Twitch', 'https://www.twitch.tv/'], ['Disney+', 'https://www.disneyplus.com/'],
+    ['Crunchyroll', 'https://www.crunchyroll.com/'], ['Apple TV', 'https://tv.apple.com/'],
   ],
   work: [
     ['Gmail', 'https://mail.google.com/'], ['Calendar', 'https://calendar.google.com/'], ['Drive', 'https://drive.google.com/'],
@@ -1380,14 +1379,15 @@ function renderWidgetCards() {
   const box = $('#widgetCards');
   box.innerHTML = '';
   for (const [type, t] of Object.entries(WIDGET_TYPES)) {
+    if (type === 'pinterest') continue;
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'widget-card';
     card.innerHTML = '<span class="wc-name"></span><span class="wc-desc"></span>';
     card.querySelector('.wc-name').textContent = t.name;
     card.querySelector('.wc-desc').textContent = t.description;
-    card.addEventListener('click', async () => {
-      if (!reducedMotion()) await card.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1.02)' }], { duration: 220, easing: 'cubic-bezier(.3,1.4,.5,1)' }).finished.catch(() => {});
+    card.addEventListener('click', () => {
+      if (!reducedMotion()) card.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1.02)' }], { duration: 220, easing: 'cubic-bezier(.3,1.4,.5,1)' });
       addSheet.close();
       if (state.settings.widgetsShown === false) { state.settings.widgetsShown = true; applyWidgetsShown(); }
       widgets.add(type);
@@ -1694,7 +1694,7 @@ const SETTINGS = [
     items: [
       {
         type: 'toggle', key: 'updateCheck', label: 'Tell me about new versions',
-        hint: 'Checks GitHub once a day and shows a small notice',
+        hint: 'Checks the BetterWolf repository once a day and shows a small notice',
         onChange: (v) => { if (v) showUpdate(); else hideUpdate(); },
       },
       {
@@ -1709,20 +1709,15 @@ const SETTINGS = [
             } catch { updateHint = 'Couldnâ€™t reach GitHub. Try again later.'; }
             settingsUI.refresh();
           } },
-          { label: 'Releases', onClick: () => window.open(`https://github.com/${REPO}/releases`, '_blank', 'noopener') },
+          { label: 'Repository', onClick: () => window.open(`https://github.com/${REPO}`, '_blank', 'noopener') },
         ],
       },
       {
-        type: 'buttons', label: 'Install here', when: () => canUpdateInPlace(),
-        hint: () => (updateFolder ? `Updates install into your â€œ${updateFolder}â€ folder. Update now installs the latest version from GitHub.` : 'Update now installs the latest version from GitHub. The first time, it asks for the folder BetterWolf is installed in.'),
+        type: 'buttons', label: 'Local update',
+        hint: 'Download the BetterWolf XPI, then install it from about:addons over this copy. Do not remove BetterWolf first. Its add-on ID stays the same, so your settings, notes, and wallpapers stay with it.',
         buttons: [
-          { label: 'Update now', kind: 'primary', onClick: async () => {
-            try { updateFound = await checkForUpdate({ force: true, ignoreDismissed: true }); } catch { updateFound = null; }
-            if (!updateFound) { updateHint = `You have the latest version (${appVersion})`; settingsUI.refresh(); return; }
-            showUpdate({ again: true });
-            await runUpdate(updateFound, $('#updNote'), null);
-          } },
-          { label: 'Forget folder', onClick: async () => { await forgetFolder(); updateFolder = ''; settingsUI.refresh(); } },
+          { label: 'Download XPI', kind: 'primary', onClick: () => window.open(XPI_URL, '_blank', 'noopener') },
+          { label: 'Open about:addons', onClick: openAddonsManager },
         ],
       },
     ],
@@ -1787,9 +1782,10 @@ async function resetEverything() {
 async function importBackup(file) {
   try {
     const data = JSON.parse(await file.text());
-    if (!data.state?.profiles) throw new Error();
-    // keep only real saved data: the main state and prefixed keys like icon:, watch:, wx:
-    for (const k of Object.keys(data)) if (k !== 'state' && !k.includes(':')) delete data[k];
+    if (!data.state?.profiles || !Array.isArray(data.state.profiles)) throw new Error();
+    // Keep fields and storage keys from newer/other versions. Backup export omits local
+    // credentials; merging also leaves this browser's private sign-ins and caches intact.
+    delete data.BetterWolf;
     await store.set(data);
     location.reload();
   } catch {
@@ -2712,9 +2708,13 @@ async function addGoogleFolder() {
 }
 
 /* ---------- "A new version is out" (js/updates.js) ---------- */
-let appVersion = '', updateFound = null, updateHint = 'Checks for a new version once a day', updateFolder = '';
-folderName().then((n) => { updateFolder = n; }).catch(() => {});
+let appVersion = '', updateFound = null, updateHint = 'Checks the BetterWolf repository once a day';
 currentVersion().then((v) => { appVersion = v; });
+function openAddonsManager() {
+  const tabs = globalThis.browser?.tabs || globalThis.chrome?.tabs;
+  if (tabs?.create) tabs.create({ url: 'about:addons' });
+  else window.open('about:addons', '_blank', 'noopener');
+}
 function hideUpdate() {
   const el = $('#updNote');
   if (!el) return;
@@ -2722,11 +2722,9 @@ function hideUpdate() {
   setTimeout(() => el.remove(), 300);
 }
 const X_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
-const NOTE_SUB = (inPlace) => (inPlace
-  ? 'Installs in a few seconds. Your settings, notes and wallpapers stay.'
-  : 'Download it, unzip it over your BetterWolf folder, then press â†» on the extensions page.');
+const NOTE_SUB = () => 'Download the XPI, then install it from about:addons over this copy. Do not remove BetterWolf first, or its saved data may be deleted.';
 
-/** The update card: BetterWolf's icon, the version change, a progress bar while it installs. */
+/** The update card links to this fork's XPI and its repository history. */
 async function showUpdate({ again = false } = {}) {
   if (state.settings.updateCheck === false) return;
   const rel = again ? updateFound : await checkForUpdate().catch(() => null);
@@ -2737,7 +2735,6 @@ async function showUpdate({ again = false } = {}) {
   el.id = 'updNote';
   el.className = 'upd-note';
   el.setAttribute('role', 'status');
-  const inPlace = canUpdateInPlace();
   el.innerHTML = `
     <div class="upd-top">
       <img class="upd-logo" src="assets/icon48.png" alt="">
@@ -2745,62 +2742,16 @@ async function showUpdate({ again = false } = {}) {
       <button type="button" class="upd-x" aria-label="Dismiss until the next version" title="Dismiss until the next version">${X_ICON}</button>
     </div>
     <p class="upd-sub"></p>
-    <div class="upd-bar" hidden><span></span></div>
-    <div class="upd-btns">${inPlace ? '<button type="button" class="upd-btn primary wide" data-k="go">Update now</button>' : ''}<a class="upd-btn" target="_blank" rel="noopener" data-k="notes">Whatâ€™s new</a><a class="upd-btn${inPlace ? '' : ' primary'}" target="_blank" rel="noopener" data-k="dl">Download</a></div>`;
+    <div class="upd-btns"><a class="upd-btn" target="_blank" rel="noopener" data-k="notes">Commits</a><a class="upd-btn primary" target="_blank" rel="noopener" data-k="dl">Download XPI</a><button type="button" class="upd-btn" data-k="manager">about:addons</button></div>`;
   el.querySelector('.upd-title').textContent = `BetterWolf ${rel.version}`;
   el.querySelector('.upd-ver').textContent = appVersion ? `You have ${appVersion}` : '';
-  el.querySelector('.upd-sub').textContent = NOTE_SUB(inPlace);
+  el.querySelector('.upd-sub').textContent = NOTE_SUB();
   el.querySelector('[data-k="notes"]').href = rel.notes;
   el.querySelector('[data-k="dl"]').href = rel.download;
-  el.querySelector('[data-k="go"]')?.addEventListener('click', (e) => runUpdate(rel, el, e.currentTarget));
+  el.querySelector('[data-k="manager"]').addEventListener('click', openAddonsManager);
   el.querySelector('.upd-x').addEventListener('click', () => { dismissUpdate(rel.version); hideUpdate(); });
   document.body.append(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-}
-
-// Before the folder picker opens (first time only): say exactly which folder to choose.
-const askForFolder = () => uiConfirm({
-  title: 'Choose your BetterWolf folder',
-  message: 'Next, pick the folder BetterWolf is installed in: the one you chose with â€œLoad unpackedâ€, with manifest.json inside. Then allow BetterWolf to edit it.\n\nNot sure where it is? Open about:addons â†’ BetterWolf (or about:debugging â†’ This Firefox) to see where it is loaded from.',
-  confirmLabel: 'Choose folder',
-});
-
-// "Update now" (js/updater.js): writes the new release into the BetterWolf folder, then reloads.
-async function runUpdate(rel, note, btn) {
-  const sub = note?.querySelector('.upd-sub'), bar = note?.querySelector('.upd-bar');
-  const say = (t, bad = false) => { if (sub) { sub.textContent = t; sub.classList.toggle('upd-err', bad); } else if (bad) uiAlert({ title: 'Couldnâ€™t update', message: t }); };
-  const progress = (f) => {
-    if (!bar) return;
-    bar.hidden = f == null;
-    if (f != null) bar.firstElementChild.style.width = `${Math.round(f * 100)}%`;
-  };
-  if (btn) { btn.disabled = true; btn.textContent = 'Updatingâ€¦'; }
-  note?.classList.add('busy');
-  try {
-    await installUpdate(rel, (t, f) => { say(t); progress(f); }, { beforePick: askForFolder });
-    note?.classList.add('done');
-  } catch (e) {
-    note?.classList.remove('busy');
-    progress(null);
-    if (btn) { btn.disabled = false; btn.textContent = 'Update now'; }
-    if (e?.name === 'AbortError') { say(NOTE_SUB(true)); return; } // closed the folder picker
-    say(`${e?.message || 'The update didnâ€™t finish.'} You can also use Download.`, true);
-  }
-}
-// After an update: a short confirmation on the next new tab.
-async function sayUpdated() {
-  const v = (await store.get(JUST_UPDATED))[JUST_UPDATED];
-  if (!v) return;
-  store.remove(JUST_UPDATED);
-  if (v !== appVersion && v !== (await currentVersion())) return; // didn't take (e.g. not reloaded from that folder)
-  const el = document.createElement('div');
-  el.className = 'upd-note upd-done';
-  el.setAttribute('role', 'status');
-  el.innerHTML = `<div class="upd-top"><img class="upd-logo" src="assets/icon48.png" alt=""><div class="upd-titles"><span class="upd-kicker upd-ok">Updated</span><b class="upd-title"></b><span class="upd-ver">Your settings, notes and wallpapers are all here.</span></div></div>`;
-  el.querySelector('.upd-title').textContent = `BetterWolf ${v}`;
-  document.body.append(el);
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
-  setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 400); }, 5000);
 }
 
 async function boot() {
@@ -2830,7 +2781,6 @@ async function boot() {
   setTimeout(showClockFirst, 1500); // a wallpaper that never loads still gets its clock
   setTimeout(showWidgetsFirst, 1500); // and widgets show even if something above got stuck
   setTimeout(() => showUpdate(), 1500); // after the page has settled
-  setTimeout(() => sayUpdated(), 900);
 
   setTimeout(() => { booted = true; }, 600);
   // Notes opens from its tile, search or a folder via #notes.

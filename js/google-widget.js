@@ -13,6 +13,18 @@ const MAX = 10;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 
 async function readSlot(u) {
+  // Read from the extension background context when available. Some Gmail slots answer
+  // with an HTTP-auth challenge; keep those requests out of the new-tab page.
+  const runtime = globalThis.browser?.runtime || globalThis.chrome?.runtime;
+  if (runtime?.sendMessage) {
+    try {
+      const result = await runtime.sendMessage({ type: 'gmail-slot', u });
+      return result?.error ? null : (result || null);
+    } catch (e) {
+      note('Gmail background lookup failed', e);
+      return null;
+    }
+  }
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 8000);
   try {
@@ -32,13 +44,16 @@ async function readSlot(u) {
 
 /** [{ index, email }] in /u/N order. Throws when Gmail can't be reached at all. */
 export async function fetchGoogleAccounts() {
-  const list = [];
-  for (let u = 0; u < MAX; u++) {
-    const acc = await readSlot(u);
-    // a number past the last account isn't signed in (or Gmail sends it back to /u/0)
-    if (!acc || list.some((a) => a.email.toLowerCase() === acc.email.toLowerCase())) break;
-    list.push(acc);
-  }
+  // Check slots independently: a signed-out/expired slot must not hide later accounts.
+  const slots = await Promise.all(Array.from({ length: MAX }, (_, u) => readSlot(u).catch(() => null)));
+  const seen = new Set();
+  const list = slots.filter((acc) => {
+    if (!acc) return false;
+    const email = acc.email.toLowerCase();
+    if (seen.has(email)) return false;
+    seen.add(email);
+    return true;
+  });
   await store.set({ [CACHE]: list });
   return list;
 }
@@ -102,7 +117,7 @@ export const googleWidgets = {
         list.hidden = !shown.length;
         empty.querySelector('p').textContent = all.length
           ? 'All your accounts are hidden. Show them again from Settings.'
-          : 'Sign in to Gmail in this browser and your accounts show up here.';
+          : 'No signed-in Gmail accounts found. Hover here to check again.';
         list.replaceChildren(...shown.map((acc) => {
           const li = document.createElement('li');
           li.className = 'gm-item';
@@ -136,9 +151,18 @@ export const googleWidgets = {
       }
 
       // What we had straight away, then a fresh look; again when you come back to the tab and every few minutes.
-      const refresh = () => { if (body.isConnected) loadGoogleAccounts().then((l) => { if (body.isConnected) draw(l); }, note); };
+      let refreshing = false;
+      const refresh = async () => {
+        if (!body.isConnected || refreshing) return;
+        refreshing = true;
+        try { const l = await loadGoogleAccounts(); if (body.isConnected) draw(l); }
+        catch (e) { note('Gmail accounts not readable right now', e); }
+        finally { refreshing = false; }
+      };
       loadGoogleAccounts({ fresh: false }).then((l) => draw(l), note);
       refresh();
+      body.addEventListener('pointerenter', refresh);
+      body.addEventListener('focusin', refresh);
       const every = setInterval(() => { if (!body.isConnected) clearInterval(every); else if (!document.hidden) refresh(); }, 5 * 60 * 1000);
       const onVis = () => { if (!body.isConnected) document.removeEventListener('visibilitychange', onVis); else if (!document.hidden) refresh(); };
       document.addEventListener('visibilitychange', onVis);

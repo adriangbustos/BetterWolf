@@ -319,7 +319,7 @@ body.night .dock:hover, body.night .dock:focus-within { opacity: 1; }
   padding: 6px; border-radius: 14px;
   background: rgba(8, 12, 14, .72);
   border: 1px solid var(--stroke);
-  backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(130%);
   box-shadow: 0 18px 50px rgba(0,0,0,.45);
   animation: pop .14s var(--ease);
 }
@@ -342,7 +342,7 @@ dialog.sheet {
   color: var(--text);
   background: rgba(8, 12, 14, .7);
   border: 1px solid var(--stroke);
-  backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(145%);
   box-shadow: 0 30px 80px rgba(0,0,0,.5);
   user-select: text;
 }
@@ -667,9 +667,9 @@ body.night .continue:hover :is(.continue-label, .watch-card) { opacity: 1; }
 .tile.util svg { width: 48%; height: 48%; }
 
 /* ---------- mode switch animation ---------- */
-.track { transition: opacity .22s var(--ease), transform .3s var(--ease), filter .22s var(--ease); }
+.track { transition: opacity .22s var(--ease), transform .3s var(--ease); }
 .continue { transition: transform .3s var(--ease); }
-.dock-stack.mode-out .track { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+.dock-stack.mode-out .track { opacity: 0; transform: translateY(8px); }
 .dock-stack.mode-out .continue { transform: translateY(6px); }
 
 /* ---------- weather next to the date ---------- */
@@ -1104,13 +1104,13 @@ dialog.add-sheet {
   color: var(--text);
   background: rgba(8, 12, 14, .62);
   border: 1px solid rgba(255,255,255,.1); border-radius: 24px;
-  backdrop-filter: blur(34px) saturate(160%); -webkit-backdrop-filter: blur(34px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(135%); -webkit-backdrop-filter: blur(14px) saturate(135%);
   box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
   user-select: none;
 }
 dialog.add-sheet[open] { display: flex; animation: sheetIn .32s cubic-bezier(.2,.8,.2,1); }
 @keyframes sheetIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
-dialog.add-sheet::backdrop { background: rgba(0, 6, 8, .25); backdrop-filter: blur(3px); }
+dialog.add-sheet::backdrop { background: rgba(0, 6, 8, .25); }
 .as-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 4px 20px; flex: none; }
 .as-tabs button { padding: 7px 18px; font-size: 13.5px; }
 .as-pane { flex: 1 1 auto; min-height: 0; padding: 6px 20px 22px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
@@ -1204,8 +1204,8 @@ dialog.settings .mode-list { display: grid; gap: 6px; }
 dialog.settings .mode-row { display: flex; gap: 6px; align-items: center; }
 dialog.settings .mode-row .s-input { flex: 1; }
 
-.widget-layer { transition: opacity .22s var(--ease), filter .22s var(--ease); }
-.widget-layer.mode-out { opacity: 0; filter: blur(4px); }
+.widget-layer { transition: opacity .22s var(--ease); }
+.widget-layer.mode-out { opacity: 0; }
 .pop-letter { font: 700 20px Inter, system-ui, sans-serif; color: #0d1214; }
 dialog.settings .mode-list { margin-top: 8px; }
 
@@ -1226,7 +1226,7 @@ body.dragging-widget { user-select: none; cursor: grabbing; }
    ===================================================================== */
 .search {
   --spring: cubic-bezier(.3, 1.42, .45, 1);
-  position: relative; align-self: center; z-index: 6; width: 210px;
+  position: relative; align-self: center; z-index: 6; width: 210px; height: 82px;
   display: flex; flex-direction: column; align-items: center;
   margin-bottom: 0; pointer-events: auto;
 }
@@ -1304,6 +1304,7 @@ body.dragging-widget { user-select: none; cursor: grabbing; }
 
 /* hint row: space is always reserved, so the bar never moves */
 .sr-hint { flex: none; width: min(600px, 90vw); height: 40px; display: flex; justify-content: center; }
+.search.open .sr-hint { height: 30px; }
 .sr-hint-inner {
   padding-top: 13px; white-space: nowrap; font-size: 12px; color: rgba(255,255,255,.72);
   text-shadow: 0 1px 8px rgba(0,0,0,.45);

@@ -707,14 +707,9 @@ WIDGET_TYPES.pinterest = {
 
     async function load(force = false) {
       let feeds;
-      if (d.source === 'account') {
-        if (!(await P.isSignedIn())) return message('Sign in to Pinterest to see new pins from people you follow.', 'Connect Pinterest');
-        try { feeds = await P.accountFeeds({ force }); } catch (e) { return message(e.message || 'Couldnâ€™t reach Pinterest.', 'Settings'); }
-        if (!feeds.length) return message('You donâ€™t follow anyone on Pinterest yet, so there are no new pins to show.');
-      } else {
-        feeds = (d.links || []).map(P.toFeed).filter(Boolean);
-        if (!feeds.length) return message('Fresh pins from the boards and people you like.', 'Connect Pinterest');
-      }
+      if (d.source === 'account') { d.source = 'links'; api.save(); }
+      feeds = (d.links || []).map(P.toFeed).filter(Boolean);
+      if (!feeds.length) return message('Fresh pins from the boards and people you like.', 'Connect Pinterest');
       if (!pins.length) box.innerHTML = `<div class="pn-grid loading" style="--cols:3">${'<span class="pn-pin"></span>'.repeat(6)}</div>`;
       const { pins: got, failed } = await P.loadPins(feeds, { max: 24, force });
       if (!body.isConnected) return;
@@ -743,25 +738,13 @@ WIDGET_TYPES.pinterest = {
   ],
   // Right-click â†’ Settings, or the button in the widget.
   connect: {
-    title: 'Connect Pinterest',
-    render(box, w, { changed, redraw, close }) {
-      const d = w.data;
-      const acct = d.source === 'account';
+    title: 'Pinterest boards and people',
+    render(box, w, { changed, close }) {
       box.innerHTML = `
-        <div class="wcn-tabs" role="tablist">
-          <button type="button" role="tab" data-src="links" aria-selected="${!acct}">Boards &amp; people</button>
-          <button type="button" role="tab" data-src="account" aria-selected="${acct}">My account</button>
-        </div>
-        ${acct
-          ? '<ol class="wcn-steps"><li>Sign in with a Pinterest developer app (advanced).</li><li>New pins from everyone you follow show up here.</li></ol>'
-          : '<ol class="wcn-steps"><li>Open a Pinterest profile or board you like.</li><li>Copy its address from the address bar, or just type <b>@name</b>.</li><li>Paste it below and press Enter. Add as many as you like.</li></ol>'}
+        <ol class="wcn-steps"><li>Open a public Pinterest profile or board.</li><li>Copy its address, or type <b>@name</b>.</li><li>Paste it below and press Enter.</li></ol>
         <div class="wcn-editor"></div>
         <div class="wcn-actions"><span></span><button type="button" class="btn primary wcn-done">Done</button></div>`;
-      box.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => {
-        if (b.dataset.src === (d.source || 'links')) return;
-        d.source = b.dataset.src; changed(); redraw();
-      }));
-      (acct ? accountEditor : linkEditor)(box.querySelector('.wcn-editor'), w, changed, redraw);
+      linkEditor(box.querySelector('.wcn-editor'), w, changed);
       box.querySelector('.wcn-done').addEventListener('click', close);
       setTimeout(() => box.querySelector('.wcn-editor input')?.focus(), 50);
     },
@@ -823,69 +806,6 @@ function linkEditor(box, w, changed) {
     if (err) input.focus();
   };
   draw();
-}
-
-// Account mode: sign in with your own Pinterest developer app.
-async function accountEditor(box, w, changed, redraw) {
-  box.className = 'pn-edit';
-  box.innerHTML = '<p class="pn-hint">Loadingâ€¦</p>';
-  const auth = await P.getAuth();
-  box.innerHTML = '';
-  if (!P.canSignIn()) {
-    box.innerHTML = '<p class="pn-hint">Sign-in works when BetterWolf runs as a Chrome extension.</p>';
-    return;
-  }
-  if (auth.token) {
-    let n = '';
-    try { n = `Following ${(await P.followingFeeds()).length} accounts and boards.`; } catch (e) { n = e.message; }
-    box.innerHTML = '<p class="pn-hint pn-who"></p><div class="w-actions-inline"></div>';
-    box.querySelector('.pn-who').textContent = `Signed in as @${auth.username || 'you'}. ${n}`;
-    const acts = box.querySelector('.w-actions-inline');
-    const btn = (label, fn, danger) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'w-menu-btn' + (danger ? ' danger' : '');
-      b.textContent = label;
-      b.addEventListener('click', async () => { b.disabled = true; try { await fn(); } finally { redraw(); changed(); } });
-      acts.append(b);
-    };
-    btn('Update who I follow', () => P.followingFeeds({ force: true }));
-    btn('Sign out', () => P.signOut(), true);
-    return;
-  }
-  box.innerHTML = `
-    <p class="pn-hint">Pinterest only lets apps sign in through your own free developer app:<br>
-      1. Create an app at <a href="https://developers.pinterest.com/apps/" target="_blank" rel="noopener">developers.pinterest.com</a><br>
-      2. Add this redirect URL to it:</p>
-    <div class="pn-copy"><input type="text" class="w-input" readonly aria-label="Redirect URL"><button type="button" class="w-menu-btn">Copy</button></div>
-    <p class="pn-hint">3. Paste its App ID and App secret here:</p>
-    <input type="text" class="w-input pn-id" placeholder="App ID" autocomplete="off" spellcheck="false">
-    <input type="password" class="w-input pn-secret" placeholder="App secret" autocomplete="off">
-    <button type="button" class="w-menu-btn pn-connect">Sign in to Pinterest</button>
-    <p class="pn-hint err" hidden></p>`;
-  const url = box.querySelector('.pn-copy input');
-  url.value = P.redirectUrl();
-  box.querySelector('.pn-copy button').addEventListener('click', async (e) => {
-    try { await navigator.clipboard.writeText(url.value); e.target.textContent = 'Copied'; } catch { url.select(); }
-  });
-  box.querySelector('.pn-id').value = auth.appId || '';
-  box.querySelector('.pn-secret').value = auth.secret || '';
-  const err = box.querySelector('.err');
-  const go = box.querySelector('.pn-connect');
-  go.addEventListener('click', async () => {
-    go.disabled = true;
-    go.textContent = 'Waiting for Pinterestâ€¦';
-    err.hidden = true;
-    try {
-      await P.signIn(box.querySelector('.pn-id').value, box.querySelector('.pn-secret').value);
-      redraw(); changed();
-    } catch (e) {
-      err.textContent = e.message || 'Sign-in didnâ€™t work.';
-      err.hidden = false;
-      go.disabled = false;
-      go.textContent = 'Sign in to Pinterest';
-    }
-  });
 }
 
 /* ---------------- world clock helpers ---------------- */

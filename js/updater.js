@@ -109,17 +109,69 @@ export function stripTop(files) {
 export async function writeFiles(dir, files, onProgress) {
   const order = [...files.keys()].filter((n) => n !== 'manifest.json');
   if (files.has('manifest.json')) order.push('manifest.json');
-  let i = 0;
-  for (const path of order) {
+  const paths = order.filter((path) => {
     const parts = path.split('/').filter(Boolean);
-    if (parts.some((p) => p === '..' || p === '.')) continue; // never outside the folder
-    let d = dir;
-    for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true });
-    const fh = await d.getFileHandle(parts.at(-1), { create: true });
-    const w = await fh.createWritable();
-    await w.write(files.get(path));
-    await w.close();
-    onProgress?.(++i / order.length);
+    return parts.length && !parts.some((p) => p === '..' || p === '.') && !parts[0].startsWith('.betterwolf-update-');
+  });
+  const stageName = `.betterwolf-update-${crypto.randomUUID()}`;
+  const stage = await dir.getDirectoryHandle(stageName, { create: true });
+  const previous = new Map();
+  const handleAt = async (root, path, create = true) => {
+    const parts = path.split('/').filter(Boolean);
+    let parent = root;
+    for (const part of parts.slice(0, -1)) parent = await parent.getDirectoryHandle(part, { create });
+    return [parent, await parent.getFileHandle(parts.at(-1), { create })];
+  };
+  const put = async (root, path, bytes) => {
+    const [, file] = await handleAt(root, path);
+    const writable = await file.createWritable();
+    await writable.write(bytes);
+    await writable.close();
+  };
+  try {
+    // Finish the full new copy before touching any live files.
+    for (let i = 0; i < paths.length; i++) {
+      await put(stage, paths[i], files.get(paths[i]));
+      onProgress?.((i + 1) / (paths.length * 2));
+    }
+    // Back up every live file before beginning the commit.
+    for (const path of paths) {
+      let live;
+      try {
+        const [, file] = await handleAt(dir, path, false);
+        live = new Uint8Array(await (await file.getFile()).arrayBuffer());
+      } catch (error) {
+        if (error?.name !== 'NotFoundError') throw error;
+        previous.set(path, false);
+        continue;
+      }
+      await put(stage, `.backup/${path}`, live);
+      previous.set(path, true);
+    }
+    const committed = [];
+    try {
+      for (let i = 0; i < paths.length; i++) {
+        const [, staged] = await handleAt(stage, paths[i], false);
+        await put(dir, paths[i], new Uint8Array(await (await staged.getFile()).arrayBuffer()));
+        committed.push(paths[i]);
+        onProgress?.((paths.length + i + 1) / (paths.length * 2));
+      }
+    } catch (error) {
+      for (const path of committed.reverse()) {
+        try {
+          if (previous.get(path)) {
+            const [, backup] = await handleAt(stage, `.backup/${path}`, false);
+            await put(dir, path, new Uint8Array(await (await backup.getFile()).arrayBuffer()));
+          } else {
+            const [parent, file] = await handleAt(dir, path, false);
+            await parent.removeEntry(file.name);
+          }
+        } catch { /* retain the original commit error */ }
+      }
+      throw error;
+    }
+  } finally {
+    await dir.removeEntry(stageName, { recursive: true }).catch(() => {});
   }
 }
 
