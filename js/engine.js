@@ -1,4 +1,4 @@
-// 3D Wallpaper Engine: photo â†’ depth map (on this computer) â†’ foreground cut-out â†’ saved wallpaper.
+// 3D Wallpaper Engine: photo → depth map (on this computer) → foreground cut-out → saved wallpaper.
 import { note } from './quiet-errors.js'; // first: keeps handled failures off chrome://extensions
 import * as ort from '../vendor/ort/ort.wasm.min.mjs';
 import * as store from './store.js';
@@ -79,13 +79,13 @@ async function showStart() {
 $('#dlBtn').addEventListener('click', async () => {
   const btn = $('#dlBtn'), bar = $('#dlProgress'), err = $('#dlError');
   btn.disabled = true; err.hidden = true; bar.hidden = false;
-  btn.textContent = 'Downloadingâ€¦';
+  btn.textContent = 'Downloading…';
   try {
     await downloadEngine((p) => {
       bar.firstElementChild.style.width = `${(p * 100).toFixed(1)}%`;
-      btn.textContent = `Downloadingâ€¦ ${Math.round(p * MODEL_SIZE_MB)} / ${MODEL_SIZE_MB} MB`;
+      btn.textContent = `Downloading… ${Math.round(p * MODEL_SIZE_MB)} / ${MODEL_SIZE_MB} MB`;
     });
-    $('#stageHint').textContent = 'Preview at your screenâ€™s shape. The clock sits behind anything the engine marks as foreground.';
+    $('#stageHint').textContent = 'Preview at your screen’s shape. The clock sits behind anything the engine marks as foreground.';
     await showStart();
   } catch (e) {
     err.textContent = `${e.message || 'Download failed'}. Check your connection and try again.`;
@@ -119,22 +119,22 @@ async function openPhoto(file) {
   try {
     photo = await decode(file);
   } catch {
-    showFailure(new Error('That file couldnâ€™t be opened as an image.'));
+    showFailure(new Error('That file couldn’t be opened as an image.'));
     return;
   }
   img = photo;
   $('#drop').hidden = true;
   $('#savedMsg').hidden = true;
   $('#wpName').value = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 32);
-  busy(true, 'Finding depthâ€¦', 'This takes a few seconds and the page may pause briefly.');
+  busy(true, 'Finding depth…', 'This takes a few seconds and the page may pause briefly.');
   await nextFrame();
   $('#fail').hidden = true;
   try {
     if (!session) {
-      $('#busyTitle').textContent = 'Starting the engineâ€¦';
+      $('#busyTitle').textContent = 'Starting the engine…';
       await nextFrame();
       session = await createSession();
-      $('#busyTitle').textContent = 'Finding depthâ€¦';
+      $('#busyTitle').textContent = 'Finding depth…';
       await nextFrame();
     }
     depthC = await depthWithRetry(img);
@@ -187,7 +187,7 @@ async function depthWithRetry(photo) {
     } catch (e) {
       note(`engine: depth at ${side}px failed, retrying smaller`, e);
       first = first || e;
-      $('#busyTitle').textContent = 'Retrying at a lower resolutionâ€¦';
+      $('#busyTitle').textContent = 'Retrying at a lower resolution…';
       await nextFrame();
     }
   }
@@ -310,7 +310,7 @@ function scaled(source, w, h) {
 
 const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 
-/** Writes the foreground alpha into `rgba` (w Ã— h, the photo's pixels). */
+/** Writes the foreground alpha into `rgba` (w × h, the photo's pixels). */
 function applyAlpha(rgba, w, h, tint = false) {
   const dep = scaled(depthC, w, h);
   const ed = scaled(editsC, w, h);
@@ -525,7 +525,7 @@ $('#saveBtn').addEventListener('click', async () => {
   if (!img) return;
   const btn = $('#saveBtn');
   btn.disabled = true; $('#saveError').hidden = true;
-  busy(true, 'Saving wallpaperâ€¦', 'Building the full-resolution layers.');
+  busy(true, 'Saving wallpaper…', 'Building the full-resolution layers.');
   await nextFrame();
   try {
     const k = Math.min(1, MAX_SAVE / Math.max(img.naturalWidth, img.naturalHeight));
@@ -574,7 +574,7 @@ $('#saveBtn').addEventListener('click', async () => {
     tellParent('BetterWolf-engine-saved');
   } catch (e) {
     note('engine: save failed', e); // shown on the page
-    $('#saveError').textContent = 'Couldnâ€™t save this wallpaper. Try again.';
+    $('#saveError').textContent = 'Couldn’t save this wallpaper. Try again.';
     $('#saveError').hidden = false;
   } finally {
     busy(false);

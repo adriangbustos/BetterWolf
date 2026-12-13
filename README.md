@@ -46,15 +46,7 @@ The port also keeps the search layout fixed while it opens and checks Gmail acco
 
 The add-on cannot install its own XPI in LibreWolf. This short manual step uses LibreWolf’s add-on manager.
 
-## Build the package yourself
-
-After changing any file, rebuild and reinstall:
-
-```
-powershell -ExecutionPolicy Bypass -File build-xpi.ps1
-```
-
-It writes `BetterWolf.xpi` next to the script, with forward-slash paths inside the archive. Windows zip tools write backslashes instead, and such a package installs and then shows a blank page.
+Backup export includes custom wallpaper images as well as the mode selections and clock settings that use them. Import restores those images without deleting other wallpapers already on the device.
 
 ## Make the first tab of a session show it too
 
@@ -67,14 +59,6 @@ LibreWolf builds the startup window before add-ons register their new tab page, 
 5. Restart LibreWolf.
 
 The UUID belongs to one browser profile. If you remove and reinstall the add-on, repeat steps 1–2.
-
-## What does not work here
-
-- **Private windows**, unless you allow the add-on on its card in `about:addons`.
-
-## Trying it without installing
-
-`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json` in this folder. It works unsigned and disappears when LibreWolf closes.
 
 ## Credits
 

@@ -1,9 +1,9 @@
 // Gmail accounts: every Gmail account signed in on this browser, in Gmail's own order (/u/0, /u/1,
-// â€¦). Click one to open its inbox.
+// …). Click one to open its inbox.
 //
 // Found through Gmail's inbox feed (mail.google.com/mail/u/N/feed/atom), read with the browser's
 // own Gmail sign-in: it says which email is signed in at each number. BetterWolf asks /u/0, /u/1,
-// â€¦ until a number isn't signed in. No password or token is involved, and the list is kept only
+// … until a number isn't signed in. No password or token is involved, and the list is kept only
 // on this computer ('gacc:list', left out of backups).
 import * as store from './store.js';
 import { note } from './quiet-errors.js';
@@ -130,7 +130,7 @@ export const googleWidgets = {
           a.innerHTML = '<span class="gm-mail"><b></b><span></span></span>';
           a.querySelector('b').textContent = user;
           a.querySelector('.gm-mail span').textContent = '@' + domain;
-          // take it off this list (Settings â†’ "Show hidden accounts" brings it back)
+          // take it off this list (Settings → "Show hidden accounts" brings it back)
           const x = document.createElement('button');
           x.type = 'button';
           x.className = 'gm-x';
@@ -171,7 +171,7 @@ export const googleWidgets = {
       { label: 'Click opens', choice: Object.entries(SERVICES).map(([id, s]) => [id, s.label]), get: () => w.data.open || 'gmail', set: (v) => { w.data.open = v; } },
       { label: 'Show the part after @', hint: 'Like @gmail.com', get: () => w.data.showDomain !== false, set: (v) => { w.data.showDomain = v; } },
       { label: 'Open in a new tab', get: () => !!w.data.newTab, set: (v) => { w.data.newTab = v; } },
-      { note: 'Accounts show in Gmailâ€™s order. Hover one and press Ã— to remove it from this list (you stay signed in).' },
+      { note: 'Accounts show in Gmail’s order. Hover one and press × to remove it from this list (you stay signed in).' },
       { actions: [{ label: 'Show hidden accounts', disabled: () => !(w.data.hidden || []).length, run: () => { w.data.hidden = []; } }] },
     ],
   },

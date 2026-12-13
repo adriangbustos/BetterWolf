@@ -9,7 +9,7 @@ import { buildSettings } from './settings-ui.js';
 import { uiConfirm, uiAlert } from './ui-dialog.js';
 import { createWidgetLayer, WIDGET_TYPES } from './widgets.js';
 import { createSearch, ENGINES } from './search.js';
-import { flip, exit, measure, play, reducedMotion } from './motion.js';
+import { flip, exit, measure, play, reducedMotion, setMotionFps } from './motion.js';
 import { openNotes, NOTES_ICON } from './notes.js';
 import { setClock24 } from './timefmt.js';
 import { loadGoogleAccounts } from './google-widget.js';
@@ -20,7 +20,7 @@ import { pictureColors, clockFillFor, swatchBg, BASE_SWATCHES } from './palette.
 const NOTES_URL = new URL('newtab.html#notes', location.href).href;
 const notesApp = () => ({ id: 'notes_' + Math.random().toString(36).slice(2, 8), name: 'Notes', url: NOTES_URL, builtin: 'notes', icon: { kind: 'builtin', source: 'custom' } });
 import {
-  listWallpapers, getWallpaper, putWallpaper, deleteWallpaper, clearWallpapers, engineInstalled, downloadEngine, removeEngine, MODEL_SIZE_MB,
+  listWallpapers, exportWallpaperData, importWallpaperData, getWallpaper, putWallpaper, deleteWallpaper, clearWallpapers, engineInstalled, downloadEngine, removeEngine, MODEL_SIZE_MB,
 } from './wallstore.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -51,11 +51,12 @@ const DEFAULT_SETTINGS = {
   weatherUnit: 'celsius',  // 'celsius' | 'fahrenheit'
   weatherLoc: null,        // null = not set yet, { auto: true } = my location, else a city { name, lat, lon }
   clockScale: 100,     // % of the default clock size
-  clockWeight: 400,    // 200â€“700 (variable font)
-  clockColor: 'default', // 'default' (white, or dark on a light wallpaper) | 'white' | 'dark' | 'w0'â€“'w4' | 'custom'
+  clockWeight: 400,    // 200–700 (variable font)
+  clockColor: 'default', // 'default' (white, or dark on a light wallpaper) | 'white' | 'dark' | 'w0'–'w4' | 'custom'
   clockCustom: '#ffb36b',  // the colour picker's choice
-  wallBlur: 0,             // 0â€“20: how much the wallpaper is blurred
-  clockFade: 0,            // 0â€“100: how much the clock fades out toward its bottom
+  wallBlur: 0,             // 0–20: how much the wallpaper is blurred
+  clockFade: 0,            // 0–100: how much the clock fades out toward its bottom
+  motionFps: 165,
 };
 
 // Services that can show a "Keep watching" card. To add one: a content-script
@@ -563,7 +564,7 @@ function tileFor(app) {
   if (app.icon?.kind === 'remote') img.referrerPolicy = 'strict-origin-when-cross-origin';
   img.src = iconSrc(app);
   img.addEventListener('error', () => {
-    // Brandfetch hotlink failed (blocked / removed) â†’ fall back to the site's own icon.
+    // Brandfetch hotlink failed (blocked / removed) → fall back to the site's own icon.
     if (app.icon?.kind === 'remote') {
       app.icon = null;
       app.bfMissAt = Date.now();
@@ -941,7 +942,7 @@ function setPreview() {
   }
   spin.hidden = !draft.busy;
   f.prevName.textContent = draft.name || (draft.url ? prettyName(draft.url) : 'New app');
-  f.prevSrc.textContent = draft.busy ? 'Finding the best iconâ€¦'
+  f.prevSrc.textContent = draft.busy ? 'Finding the best icon…'
     : draft.icon ? `Icon: ${SOURCE_LABEL[draft.icon.source] || draft.icon.source}`
       : 'Paste a link to find its icon';
   f.save.disabled = !!draft.busy || !f.url.value.trim();
@@ -1166,7 +1167,7 @@ function drawQuick(note) {
   }
   qIcon.classList.toggle('full', !!quick.icon);
   qBtn.disabled = quick.busy || !qUrl.value.trim();
-  const text = note || (quick.busy && !quick.custom ? 'Finding an iconâ€¦' : '');
+  const text = note || (quick.busy && !quick.custom ? 'Finding an icon…' : '');
   qNote.textContent = text;
   qNote.classList.toggle('error', !!note);
 }
@@ -1284,7 +1285,7 @@ async function renderPopular({ fan = false } = {}) {
     b.addEventListener('click', () => { if (popSet === id) return; popSet = id; renderPopular({ fan: true }); });
     sets.append(b);
   }
-  $('#popTitle').textContent = modesOn() ? `Popular apps Â· adding to ${profile().name}` : 'Popular apps';
+  $('#popTitle').textContent = modesOn() ? `Popular apps · adding to ${profile().name}` : 'Popular apps';
   const have = new Map(profile().apps.map((a) => [hostOf(a.url), a]));
   const cache = await loadPopIcons();
   const grid = $('#popGrid');
@@ -1412,6 +1413,7 @@ const ICON = {
   modes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3" fill="currentColor"/></svg>',
   about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></svg>',
   data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg>',
+  motion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
 };
 const pct = (v) => `${v}%`;
 const typeSlider = (key, label, min, max, step, format) => ({
@@ -1424,7 +1426,7 @@ const SETTINGS = [
     id: 'wallpaper',
     title: 'Wallpaper',
     icon: ICON.wallpaper,
-    summary: () => `${modesOn() ? profile().name + ': ' : ''}${currentWallRec?.name || BUILTINS[profile().wallpaper]?.name || 'Mountains'}${state.settings.wallBlur ? ' Â· blurred' : ''}`,
+    summary: () => `${modesOn() ? profile().name + ': ' : ''}${currentWallRec?.name || BUILTINS[profile().wallpaper]?.name || 'Mountains'}${state.settings.wallBlur ? ' · blurred' : ''}`,
     items: [
       {
         type: 'custom',
@@ -1453,7 +1455,7 @@ const SETTINGS = [
     id: 'clock',
     title: 'Clock',
     icon: ICON.clock,
-    summary: () => (state.settings.clockMini ? 'Small, in the top bar' : `At ${currentClockTop()}% Â· ${state.settings.clockScale}% size`) + ` Â· ${state.settings.clock24 ? '24' : '12'}-hour`,
+    summary: () => (state.settings.clockMini ? 'Small, in the top bar' : `At ${currentClockTop()}% · ${state.settings.clockScale}% size`) + ` · ${state.settings.clock24 ? '24' : '12'}-hour`,
     items: [
       // Everyday: Position, Size, 24-hour time. Advanced adds Weight, Fade, Colour and the rest.
       {
@@ -1489,7 +1491,7 @@ const SETTINGS = [
     id: 'search',
     title: 'Search',
     icon: ICON.search,
-    summary: () => (!searchShown() ? (modesOn() ? `Off in ${profile().name}` : 'Off') : `${(ENGINES.find((e) => e.id === state.settings.searchEngine) || ENGINES[0]).name}${state.settings.searchApps === false ? '' : ' Â· finds your apps too'}`),
+    summary: () => (!searchShown() ? (modesOn() ? `Off in ${profile().name}` : 'Off') : `${(ENGINES.find((e) => e.id === state.settings.searchEngine) || ENGINES[0]).name}${state.settings.searchApps === false ? '' : ' · finds your apps too'}`),
     items: [
       {
         type: 'toggle', label: 'Show search bar',
@@ -1537,11 +1539,11 @@ const SETTINGS = [
     id: 'appbar',
     title: 'App bar',
     icon: ICON.bar,
-    summary: () => `${state.settings.barStyle === 'drawer' ? 'Drawer' : 'Bar'} Â· ${state.settings.barCount} icons Â· ${state.settings.barScale}% size`,
+    summary: () => `${state.settings.barStyle === 'drawer' ? 'Drawer' : 'Bar'} · ${state.settings.barCount} icons · ${state.settings.barScale}% size`,
     items: [
       {
         type: 'segment', key: 'barStyle', label: 'Style',
-        hint: () => (state.settings.barStyle === 'drawer' ? 'First apps in the bar, the arrow opens the rest' : 'Scrolls sideways when apps donâ€™t fit'),
+        hint: () => (state.settings.barStyle === 'drawer' ? 'First apps in the bar, the arrow opens the rest' : 'Scrolls sideways when apps don’t fit'),
         options: [{ value: 'bar', label: 'Bar' }, { value: 'drawer', label: 'Drawer' }],
         onChange: () => renderDock(),
       },
@@ -1566,7 +1568,7 @@ const SETTINGS = [
           label: 'Refresh icons',
           onClick: (btn) => {
             for (const a of profile().apps) { if (a.icon?.source === 'custom') continue; delete a.bfMissAt; queueIcon(a); }
-            btn.textContent = 'Refreshingâ€¦';
+            btn.textContent = 'Refreshing…';
             setTimeout(() => { btn.textContent = 'Refresh icons'; }, 1500);
           },
         }],
@@ -1586,6 +1588,18 @@ const SETTINGS = [
         onChange: () => widgets.render(),
       },
     ],
+  },
+  {
+    id: 'motion',
+    title: 'Motion',
+    icon: ICON.motion,
+    summary: () => `${state.settings.motionFps ?? 165} FPS cap`,
+    items: [{
+      type: 'slider', key: 'motionFps', label: 'Animation FPS', min: 30, max: 165, step: 15,
+      format: (v) => `${v} FPS`,
+      hint: 'Caps layout animations. The browser and display determine the actual maximum refresh rate.',
+      onChange: setMotionFps,
+    }],
   },
   {
     id: 'watching',
@@ -1615,8 +1629,8 @@ const SETTINGS = [
       type: 'toggle', key: svc.setting, label: svc.name, advanced: true, when: () => watchShown(),
       hint: {
         prime: 'Your last show with time left',
-        netflix: 'Artwork appears once youâ€™ve browsed Netflix in this browser',
-        hotstar: 'Best effort: JioHotstarâ€™s pages change often',
+        netflix: 'Artwork appears once you’ve browsed Netflix in this browser',
+        hotstar: 'Best effort: JioHotstar’s pages change often',
       }[svc.id],
       onChange: async (on) => { if (!on) await store.remove(watchKey(svc.id)); renderContinue(); },
     }))),
@@ -1626,13 +1640,13 @@ const SETTINGS = [
     title: 'Weather',
     icon: ICON.weather,
     summary: () => (state.settings.weatherOn
-      ? `${state.settings.weatherUnit === 'fahrenheit' ? 'Â°F' : 'Â°C'} Â· ${locName() || 'No location set'}`
+      ? `${state.settings.weatherUnit === 'fahrenheit' ? '°F' : '°C'} · ${locName() || 'No location set'}`
       : 'Off'),
     items: [
       { type: 'toggle', key: 'weatherOn', label: 'Show weather', hint: () => (state.settings.weatherOn && !state.settings.weatherLoc ? 'Choose a location below to see it' : 'Next to the date'), onChange: () => { refreshWeather(true); settingsUI.refresh(); } },
       {
         type: 'segment', key: 'weatherUnit', label: 'Units',
-        options: [{ value: 'celsius', label: 'Â°C' }, { value: 'fahrenheit', label: 'Â°F' }],
+        options: [{ value: 'celsius', label: '°C' }, { value: 'fahrenheit', label: '°F' }],
         onChange: () => refreshWeather(true),
       },
       { type: 'custom', render: renderLocationRow, refresh: refreshLocationRow },
@@ -1645,7 +1659,7 @@ const SETTINGS = [
     summary: () => {
       if (!modesOn()) return 'One mode';
       const n = state.profiles.length;
-      return `${n} modes Â· ${state.settings.splitModes ? 'separate setups' : 'shared setup'}`;
+      return `${n} modes · ${state.settings.splitModes ? 'separate setups' : 'shared setup'}`;
     },
     items: [
       {
@@ -1674,7 +1688,7 @@ const SETTINGS = [
     summary: () => 'Save or restore your apps and settings',
     items: [
       {
-        type: 'buttons', label: 'Backup file', hint: 'Apps, modes and settings (not wallpapers)',
+        type: 'buttons', label: 'Backup file', hint: 'Apps, modes, settings and custom wallpapers',
         buttons: [
           { label: 'Export', onClick: exportBackup },
           { label: 'Import', file: true, accept: 'application/json', onFile: importBackup },
@@ -1690,7 +1704,7 @@ const SETTINGS = [
     id: 'about',
     title: 'About',
     icon: ICON.about,
-    summary: () => `BetterWolf ${appVersion}${updateFound ? ` Â· ${updateFound.version} is out` : ''}`,
+    summary: () => `BetterWolf ${appVersion}${updateFound ? ` · ${updateFound.version} is out` : ''}`,
     items: [
       {
         type: 'toggle', key: 'updateCheck', label: 'Tell me about new versions',
@@ -1701,12 +1715,12 @@ const SETTINGS = [
         type: 'buttons', label: 'Updates', hint: () => updateHint,
         buttons: [
           { label: 'Check now', onClick: async () => {
-            updateHint = 'Checkingâ€¦'; settingsUI.refresh();
+            updateHint = 'Checking…'; settingsUI.refresh();
             try {
               updateFound = await checkForUpdate({ force: true, ignoreDismissed: true });
               updateHint = updateFound ? `BetterWolf ${updateFound.version} is out` : `You have the latest version (${appVersion})`;
               if (updateFound) showUpdate({ again: true });
-            } catch { updateHint = 'Couldnâ€™t reach GitHub. Try again later.'; }
+            } catch { updateHint = 'Couldn’t reach GitHub. Try again later.'; }
             settingsUI.refresh();
           } },
           { label: 'Repository', onClick: () => window.open(`https://github.com/${REPO}`, '_blank', 'noopener') },
@@ -1734,7 +1748,7 @@ function setClockTop(v) {
   save();
 }
 
-/** Settings â†’ Clock â†’ Reset: everything in the section back to how it starts, for this mode.
+/** Settings → Clock → Reset: everything in the section back to how it starts, for this mode.
     Position and fade go back to what the current wallpaper comes with. */
 async function resetClock() {
   if (!(await uiConfirm({ title: 'Reset the clock?', message: 'Position, size, weight, fade, colour, 24-hour time, date and small clock go back to how they started.', confirmLabel: 'Reset' }))) return;
@@ -1758,7 +1772,8 @@ async function exportBackup() {
   for (const p of all.state?.profiles || []) {
     for (const w of p.widgets || []) if (w.type === 'agenda' && w.data?.url) { w.data = { ...w.data }; delete w.data.url; }
   }
-  const blob = new Blob([JSON.stringify({ BetterWolf: 1, ...all }, null, 1)], { type: 'application/json' });
+  const wallpapers = await exportWallpaperData();
+  const blob = new Blob([JSON.stringify({ BetterWolf: 1, ...all, wallpapers }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'BetterWolf-backup.json';
@@ -1768,7 +1783,7 @@ async function exportBackup() {
 async function resetEverything() {
   if (!(await uiConfirm({
     title: 'Reset everything?',
-    message: 'BetterWolf goes back to brand new. Apps, modes, widgets, notes, wallpapers and settings are removed. This canâ€™t be undone.',
+    message: 'BetterWolf goes back to brand new. Apps, modes, widgets, notes, wallpapers and settings are removed. This can’t be undone.',
     confirmLabel: 'Reset everything',
     danger: true,
   }))) return;
@@ -1785,11 +1800,13 @@ async function importBackup(file) {
     if (!data.state?.profiles || !Array.isArray(data.state.profiles)) throw new Error();
     // Keep fields and storage keys from newer/other versions. Backup export omits local
     // credentials; merging also leaves this browser's private sign-ins and caches intact.
+    if (data.wallpapers !== undefined) await importWallpaperData(data.wallpapers);
+    delete data.wallpapers;
     delete data.BetterWolf;
     await store.set(data);
     location.reload();
   } catch {
-    uiAlert({ title: 'Canâ€™t import this file', message: 'That file isnâ€™t a backup from this new tab page. Choose a file made with Export.' });
+    uiAlert({ title: 'Can’t import this file', message: 'That file isn’t a backup from this new tab page. Choose a file made with Export.' });
   }
 }
 
@@ -1855,7 +1872,7 @@ function renderModeList() {
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'btn sm danger-ghost'; del.textContent = 'Delete';
     del.addEventListener('click', async () => {
-      if (!(await uiConfirm({ title: `Delete â€œ${p.name}â€?`, message: `${p.apps.length ? `Its ${p.apps.length} app${p.apps.length === 1 ? '' : 's'} and widgets are` : 'Its widgets are'} deleted too. Your other modes arenâ€™t affected.`, confirmLabel: 'Delete mode', danger: true }))) return;
+      if (!(await uiConfirm({ title: `Delete “${p.name}”?`, message: `${p.apps.length ? `Its ${p.apps.length} app${p.apps.length === 1 ? '' : 's'} and widgets are` : 'Its widgets are'} deleted too. Your other modes aren’t affected.`, confirmLabel: 'Delete mode', danger: true }))) return;
       if (state.activeProfile === p.id) await switchMode('chill');
       state.profiles = state.profiles.filter((x) => x !== p);
       delete state.modeSettings?.[p.id];
@@ -1976,7 +1993,7 @@ function readWallPalette() {
 function clockFill() {
   return clockFillFor(state.settings.clockColor || 'default', wallPalette, state.settings.clockCustom);
 }
-/** The colour actually showing: 'white', 'dark', or a colour choice ('w0'â€“'w4', 'custom').
+/** The colour actually showing: 'white', 'dark', or a colour choice ('w0'–'w4', 'custom').
     Default follows the wallpaper (dark on a light one). The small clock is only ever white or dark. */
 function clockTone() {
   const c = state.settings.clockColor || 'default';
@@ -2182,7 +2199,7 @@ async function renderWallGrid() {
       x.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
       x.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (!(await uiConfirm({ title: `Delete â€œ${it.name}â€?`, message: 'Modes using it switch back to Mountains.', confirmLabel: 'Delete wallpaper', danger: true }))) return;
+        if (!(await uiConfirm({ title: `Delete “${it.name}”?`, message: 'Modes using it switch back to Mountains.', confirmLabel: 'Delete wallpaper', danger: true }))) return;
         await deleteWallpaper(it.id);
         for (const p of state.profiles) if (p.wallpaper === it.id) {
           if (p.wallClocks) delete p.wallClocks[it.id];
@@ -2218,13 +2235,13 @@ wallFile.addEventListener('change', async () => {
   wallFile.value = '';
   if (!f) return;
   const label = $('.wall-add span');
-  if (label) label.textContent = 'Addingâ€¦';
+  if (label) label.textContent = 'Adding…';
   try {
     const rec = await photoWallpaper(f);
     await putWallpaper(rec);
     useWallpaper(rec.id);
   } catch {
-    uiAlert({ title: 'Canâ€™t use this image', message: 'Choose a JPG, PNG or WebP photo.' });
+    uiAlert({ title: 'Can’t use this image', message: 'Choose a JPG, PNG or WebP photo.' });
   }
   renderWallGrid();
 });
@@ -2253,10 +2270,10 @@ async function renderEngineRow() {
   box.innerHTML = '';
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = label; b.addEventListener('click', fn); box.append(b); return b; };
   if (installed) {
-    sub.textContent = `Turns your photo into a wallpaper with the clock behind the scene. Uses about ${MODEL_SIZE_MB} MB. Removing it keeps the wallpapers youâ€™ve made.`;
+    sub.textContent = `Turns your photo into a wallpaper with the clock behind the scene. Uses about ${MODEL_SIZE_MB} MB. Removing it keeps the wallpapers you’ve made.`;
     mk('Open', 'primary sm', openEngine);
     mk('Remove', 'ghost sm engine-remove', async () => {
-      if (!(await uiConfirm({ title: 'Remove the 3D Wallpaper Engine?', message: `Frees about ${MODEL_SIZE_MB} MB. Wallpapers youâ€™ve made stay, and you can download it again any time.`, confirmLabel: 'Remove', danger: true }))) return;
+      if (!(await uiConfirm({ title: 'Remove the 3D Wallpaper Engine?', message: `Frees about ${MODEL_SIZE_MB} MB. Wallpapers you’ve made stay, and you can download it again any time.`, confirmLabel: 'Remove', danger: true }))) return;
       await removeEngine();
       renderEngineRow();
     });
@@ -2331,8 +2348,8 @@ async function weatherCoords() {
 function paintWeather(w) {
   if (!w || !state.settings.weatherOn) { wxEl.hidden = true; return; }
   $('#wxIcon').innerHTML = iconSvg(w.code, w.isDay);
-  $('#wxTemp').textContent = `${Math.round(w.temp)}Â°${w.unit === 'fahrenheit' ? 'F' : 'C'}`;
-  wxEl.title = [describe(w.code), w.name].filter(Boolean).join(' Â· ');
+  $('#wxTemp').textContent = `${Math.round(w.temp)}°${w.unit === 'fahrenheit' ? 'F' : 'C'}`;
+  wxEl.title = [describe(w.code), w.name].filter(Boolean).join(' · ');
   wxEl.hidden = false;
   fitTopbar();
 }
@@ -2377,14 +2394,14 @@ function renderLocationRow(el) {
     <div class="city-results" id="cityResults"></div>`;
   el.querySelector('#useMyLoc').addEventListener('click', async () => {
     const btn = el.querySelector('#useMyLoc');
-    btn.disabled = true; btn.textContent = 'Finding youâ€¦';
+    btn.disabled = true; btn.textContent = 'Finding you…';
     try {
       const pos = await currentPosition();   // the browser asks for permission here
       await store.set({ 'wx:coords': pos });
       state.settings.weatherLoc = { auto: true };
       save(); refreshWeather(true);
     } catch {
-      $('#locLabel').textContent = 'Couldnâ€™t get your location. Allow it for this page, or search a city.';
+      $('#locLabel').textContent = 'Couldn’t get your location. Allow it for this page, or search a city.';
       btn.disabled = false; btn.textContent = 'Use my location';
       return;
     }
@@ -2408,7 +2425,7 @@ async function runCitySearch() {
   const q = $('#citySearch').value.trim();
   const box = $('#cityResults');
   if (q.length < 2) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="msg">Searchingâ€¦</div>';
+  box.innerHTML = '<div class="msg">Searching…</div>';
   try {
     const list = await searchCities(q);
     box.innerHTML = list.length ? '' : '<div class="msg">No places found</div>';
@@ -2428,7 +2445,7 @@ async function runCitySearch() {
       box.append(b);
     }
   } catch {
-    box.innerHTML = '<div class="msg">Couldnâ€™t search right now. Check your connection.</div>';
+    box.innerHTML = '<div class="msg">Couldn’t search right now. Check your connection.</div>';
   }
 }
 
@@ -2553,7 +2570,7 @@ function watchCard(svc, rec) {
   card.className = 'watch-card';
   card.dataset.key = svc.id;
   card.href = rec.url;
-  card.title = `Continue ${rec.title}${episodeLabel(rec) ? ' â€” ' + episodeLabel(rec) : ''}${rec.episodeTitle ? ': ' + rec.episodeTitle : ''}`;
+  card.title = `Continue ${rec.title}${episodeLabel(rec) ? ' — ' + episodeLabel(rec) : ''}${rec.episodeTitle ? ': ' + rec.episodeTitle : ''}`;
 
   const thumb = document.createElement('div');
   thumb.className = 'wc-thumb';
@@ -2586,7 +2603,7 @@ function watchCard(svc, rec) {
   title.textContent = rec.title;
   const ep = document.createElement('div');
   ep.className = 'wc-ep';
-  ep.textContent = [episodeLabel(rec) || rec.sub, timeLeft(rec.duration - rec.position)].filter(Boolean).join(' Â· ');
+  ep.textContent = [episodeLabel(rec) || rec.sub, timeLeft(rec.duration - rec.position)].filter(Boolean).join(' · ');
   const bar = document.createElement('div');
   bar.className = 'wc-bar';
   bar.innerHTML = `<span style="width:${(pct * 100).toFixed(1)}%"></span>`;
@@ -2667,7 +2684,7 @@ const widgets = createWidgetLayer({
   save,
   getSettings: () => state.settings,
   apps: { all: () => profile().apps, onBar: barApps, icon: iconSrc, changed: () => renderDock() },
-  // The other modes, for a widget's right-click "Move to â€¦".
+  // The other modes, for a widget's right-click "Move to …".
   modes: {
     others: () => (modesOn() ? state.profiles.filter((p) => p.id !== state.activeProfile).map((p) => ({ id: p.id, name: p.name })) : []),
     listOf: (id) => { const p = state.profiles.find((x) => x.id === id); return p ? (p.widgets = p.widgets || []) : null; },
@@ -2694,7 +2711,7 @@ const widgets = createWidgetLayer({
 // Look again when you come back to the tab (e.g. after opening Gmail).
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state) addGoogleFolder(); });
 // The first time Gmail accounts are found on this browser, a "Gmail accounts" widget is added
-// for them (once; remove it and it stays gone, and it's always in + â†’ Widgets).
+// for them (once; remove it and it stays gone, and it's always in + → Widgets).
 async function addGoogleFolder() {
   if (state.gaccAdded) return;
   const list = await loadGoogleAccounts().catch(() => []);
@@ -2760,6 +2777,7 @@ async function boot() {
   const got = await store.get('state');
   const firstNotes = !got.state?.notesAdded; // Notes was just added to the bar: keep that
   state = normalize(got.state?.profiles ? got.state : freshState());
+  setMotionFps(state.settings.motionFps ?? 165);
   if (state !== got.state || firstNotes) await store.set({ state });
   // Load every mode's icons before widgets draw, so app folders show real icons, not letters.
   await loadIcons(state.profiles.flatMap((p) => p.apps));
@@ -2798,6 +2816,7 @@ async function boot() {
     const fresh = (await store.get('state')).state;
     if (!fresh) return;
     state = normalize(fresh);
+    setMotionFps(state.settings.motionFps ?? 165);
     applyTypeStyle();
     renderContinue();
     refreshWeather();

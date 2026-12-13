@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BetterWolf",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A TV-style new tab page with a clock behind the mountains and a dock of your own apps.",
   "browser_specific_settings": {
     "gecko": {

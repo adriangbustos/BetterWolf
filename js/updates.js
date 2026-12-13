@@ -52,7 +52,7 @@ async function latestBuild() {
 
 /**
  * The newer BetterWolf build, or null when you're up to date (or it is switched off/dismissed).
- * Asks GitHub at most once a day unless force is set (Settings Ã¢â€ â€™ About Ã¢â€ â€™ Check now).
+ * Asks GitHub at most once a day unless force is set (Settings → About → Check now).
  */
 export async function checkForUpdate({ force = false, ignoreDismissed = false } = {}) {
   const got = await store.get([KEY, DISMISSED]);

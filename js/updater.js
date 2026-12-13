@@ -57,7 +57,7 @@ async function checkFolder(dir) {
   if (await hasEntry(dir, '.git')) throw new Error('That folder is a code project (it has .git). Update it with git instead, or pick the folder you installed BetterWolf from.');
   let m = null;
   try { m = JSON.parse(await readText(dir, 'manifest.json')); } catch { /* not readable */ }
-  if (!m || m.name !== 'BetterWolf') throw new Error('That isnâ€™t the BetterWolf folder. Pick the folder that has BetterWolfâ€™s manifest.json in it.');
+  if (!m || m.name !== 'BetterWolf') throw new Error('That isn’t the BetterWolf folder. Pick the folder that has BetterWolf’s manifest.json in it.');
   const mine = await currentVersion();
   if (compareVersions(m.version, mine) !== 0) throw new Error(`That folder has BetterWolf ${m.version}, but ${mine} is running. Pick the folder BetterWolf is loaded from (see Details on the extensions page).`);
 }
@@ -83,7 +83,7 @@ async function folderToUpdate(beforePick) {
 /* ---------- download, unpack, write ---------- */
 async function download(url, onProgress) {
   const r = await fetch(url, { credentials: 'omit', cache: 'no-store' });
-  if (!r.ok) throw new Error(`Couldnâ€™t download the update (${r.status}).`);
+  if (!r.ok) throw new Error(`Couldn’t download the update (${r.status}).`);
   const total = +r.headers.get('content-length') || 0;
   if (!r.body || !total) return r.arrayBuffer();
   const reader = r.body.getReader(), parts = [];
@@ -97,7 +97,7 @@ async function download(url, onProgress) {
   return new Blob(parts).arrayBuffer();
 }
 
-/** The zip's files with its top folder ("BetterWolf/â€¦") taken off. */
+/** The zip's files with its top folder ("BetterWolf/…") taken off. */
 export function stripTop(files) {
   const names = [...files.keys()];
   const top = names.length && names.every((n) => n.includes('/')) ? names[0].split('/')[0] + '/' : '';
@@ -105,7 +105,7 @@ export function stripTop(files) {
   return new Map(names.map((n) => [n.slice(top.length), files.get(n)]));
 }
 
-/** Write files (path â†’ bytes) into dir, making folders as needed. manifest.json goes last. */
+/** Write files (path → bytes) into dir, making folders as needed. manifest.json goes last. */
 export async function writeFiles(dir, files, onProgress) {
   const order = [...files.keys()].filter((n) => n !== 'manifest.json');
   if (files.has('manifest.json')) order.push('manifest.json');
@@ -177,25 +177,25 @@ export async function writeFiles(dir, files, onProgress) {
 
 /**
  * Install release rel ({ version, download }). onStep(text, fraction) reports progress
- * (fraction 0â€“1 of the whole update, or null while waiting on you).
+ * (fraction 0–1 of the whole update, or null while waiting on you).
  * Resolves just before BetterWolf reloads itself; throws an Error with a message for the person.
  */
 export async function installUpdate(rel, onStep = () => {}, { beforePick } = {}) {
-  if (!canUpdateInPlace()) throw new Error('This browser canâ€™t update BetterWolf in place. Use Download instead.');
+  if (!canUpdateInPlace()) throw new Error('This browser can’t update BetterWolf in place. Use Download instead.');
   if (!/\.zip(\?|$)/i.test(rel.download || '')) throw new Error('This release has no zip to install. Use Download instead.');
-  onStep('Choose your BetterWolf folderâ€¦', null);
+  onStep('Choose your BetterWolf folder…', null);
   const dir = await folderToUpdate(beforePick);
-  onStep('Downloadingâ€¦', 0);
-  const buf = await download(rel.download, (f) => onStep(`Downloadingâ€¦ ${Math.round(f * 100)}%`, f * 0.7));
-  onStep('Unpackingâ€¦', 0.72);
+  onStep('Downloading…', 0);
+  const buf = await download(rel.download, (f) => onStep(`Downloading… ${Math.round(f * 100)}%`, f * 0.7));
+  onStep('Unpacking…', 0.72);
   const files = stripTop(await unzip(buf));
   let m = null;
   try { m = JSON.parse(new TextDecoder().decode(files.get('manifest.json'))); } catch { /* checked below */ }
-  if (!m || m.name !== 'BetterWolf') throw new Error('The download isnâ€™t a BetterWolf release.');
-  if (compareVersions(m.version, await currentVersion()) <= 0) throw new Error(`The download is BetterWolf ${m.version}, which isnâ€™t newer than what you have.`);
-  onStep('Installingâ€¦', 0.75);
-  await writeFiles(dir, files, (f) => onStep(`Installingâ€¦ ${Math.round(f * 100)}%`, 0.75 + f * 0.25));
-  await store.set({ [JUST_UPDATED]: m.version }); // the next new tab says "Updated to â€¦"
-  onStep('Restarting BetterWolfâ€¦', 1);
+  if (!m || m.name !== 'BetterWolf') throw new Error('The download isn’t a BetterWolf release.');
+  if (compareVersions(m.version, await currentVersion()) <= 0) throw new Error(`The download is BetterWolf ${m.version}, which isn’t newer than what you have.`);
+  onStep('Installing…', 0.75);
+  await writeFiles(dir, files, (f) => onStep(`Installing… ${Math.round(f * 100)}%`, 0.75 + f * 0.25));
+  await store.set({ [JUST_UPDATED]: m.version }); // the next new tab says "Updated to …"
+  onStep('Restarting BetterWolf…', 1);
   setTimeout(() => chrome.runtime.reload(), 600);
 }

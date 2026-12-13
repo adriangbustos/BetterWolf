@@ -16,13 +16,13 @@
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
 
-  // "Season 3, Ep. 2 Title" Â· "Season 1 Episode 3: Title" Â· "S3:E2 Title" Â· "E4 Title"
+  // "Season 3, Ep. 2 Title" · "Season 1 Episode 3: Title" · "S3:E2 Title" · "E4 Title"
   function parseEpisode(s) {
     s = clean(s);
-    let m = s.match(/Season\s*(\d+)\s*[,:Â·.\-]?\s*Ep(?:isode|\.)?\s*(\d+)\s*[:.Â·\-â€“]?\s*(.*)$/i)
-      || s.match(/\bS(\d+)\s*[:.,]?\s*E(\d+)\b\s*[:.Â·\-â€“]?\s*(.*)$/i);
+    let m = s.match(/Season\s*(\d+)\s*[,:·.\-]?\s*Ep(?:isode|\.)?\s*(\d+)\s*[:.·\-–]?\s*(.*)$/i)
+      || s.match(/\bS(\d+)\s*[:.,]?\s*E(\d+)\b\s*[:.·\-–]?\s*(.*)$/i);
     if (m) return { season: +m[1], episode: +m[2], episodeTitle: clean(m[3]).slice(0, 80) };
-    m = s.match(/(?:^|\s)(?:Ep(?:isode|\.)?|E)\s*(\d+)\b\s*[:.Â·\-â€“]?\s*(.*)$/i);
+    m = s.match(/(?:^|\s)(?:Ep(?:isode|\.)?|E)\s*(\d+)\b\s*[:.·\-–]?\s*(.*)$/i);
     if (m) return { season: null, episode: +m[1], episodeTitle: clean(m[2]).slice(0, 80) };
     return null;
   }
@@ -57,8 +57,8 @@
   /**
    * adapter: {
    *   service, settingKey, minLength,
-   *   video(): HTMLVideoElement | null    â€” the programme (not an ad), or null
-   *   key(): string                       â€” identifies what's playing (changes â†’ save at once)
+   *   video(): HTMLVideoElement | null    — the programme (not an ad), or null
+   *   key(): string                       — identifies what's playing (changes → save at once)
    *   describe(video): Promise<{ title, sub?, season?, episode?, episodeTitle?, poster, url }>
    * }
    */
@@ -93,7 +93,7 @@
         });
         lastSave = now; lastKey = key;
       } catch {
-        // extension reloaded â€” this page's script is detached
+        // extension reloaded — this page's script is detached
       } finally {
         saving = false;
       }

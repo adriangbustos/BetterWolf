@@ -10,7 +10,7 @@
   const watchId = () => (location.pathname.match(/^\/watch\/(\d+)/) || [])[1] || null;
   const seen = new Map(); // watch id -> { title, ep }
 
-  // Learn title â†’ box art while browsing.
+  // Learn title → box art while browsing.
   let art = {};
   if (W.alive()) chrome.storage.local.get(ART_KEY).then((r) => { art = r[ART_KEY] || {}; }).catch(() => {});
   function learnArt() {

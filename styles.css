@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
 }
 .wall { opacity: 0; transition: opacity 1.05s var(--ease), filter .3s ease, transform .3s ease; }
-/* Wallpaper blur (Settings â†’ Wallpaper). The picture and its cut-out blur together, and
+/* Wallpaper blur (Settings → Wallpaper). The picture and its cut-out blur together, and
    grow a little so the soft edges a blur leaves stay off screen. */
 .wall { filter: blur(calc(var(--wall-blur, 0) * 1px)); transform: scale(calc(1 + var(--wall-blur, 0) * .006)); }
 .wall.ready { opacity: 1; }
@@ -70,7 +70,7 @@ body.night .night-shade { opacity: 1; }
 .time.clock-hold > * { transition: none !important; }
 .date {
   font-weight: 500;
-  font-size: calc(max(15px, var(--wall-h, 100vh) * .021) * var(--clock-scale, 1)); /* follows the wallpaper and Clock â†’ Size */
+  font-size: calc(max(15px, var(--wall-h, 100vh) * .021) * var(--clock-scale, 1)); /* follows the wallpaper and Clock → Size */
   letter-spacing: .01em;
   color: rgba(255,255,255,.92);
   text-shadow: 0 1px 12px rgba(0,0,0,.35);
@@ -747,7 +747,7 @@ body.night .continue:hover :is(.continue-label, .watch-card) { opacity: 1; }
 }
 
 /* =====================================================================
-   Settings panel â€” same frosted glass as the app bar, a shade darker.
+   Settings panel — same frosted glass as the app bar, a shade darker.
    No fixed colour: it takes its tint from the wallpaper behind it.
    ===================================================================== */
 dialog.settings {
@@ -860,7 +860,7 @@ dialog.settings.show-adv .s-custom.adv, dialog.settings.show-adv .s-group.adv, d
   background: rgba(255,255,255,.55); margin-left: 7px; vertical-align: middle; transform: translateY(-1px);
 }
 
-/* segmented control â€” same language as the mode pills */
+/* segmented control — same language as the mode pills */
 .s-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(255,255,255,.07); flex: none; }
 .s-seg button {
   border: 0; background: none; cursor: pointer; color: rgba(255,255,255,.72);
@@ -886,11 +886,21 @@ dialog.settings input[type=range]::-webkit-slider-runnable-track {
   height: 3px; border-radius: 999px;
   background: linear-gradient(to right, rgba(255,255,255,.9) var(--fill, 50%), rgba(255,255,255,.16) var(--fill, 50%));
 }
+dialog.settings input[type=range]::-moz-range-track {
+  height: 3px; border-radius: 999px; background: rgba(255,255,255,.2);
+}
+dialog.settings input[type=range]::-moz-range-progress {
+  height: 3px; border-radius: 999px; background: rgba(255,255,255,.9);
+}
 dialog.settings input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 14px; height: 14px; border-radius: 50%; margin-top: -5.5px;
   background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
   transition: transform .15s;
+}
+dialog.settings input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px; border: 0; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
 }
 dialog.settings input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); }
 dialog.settings input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
@@ -908,7 +918,7 @@ dialog.settings input[type=range]:focus-visible::-webkit-slider-thumb { box-shad
 
 /* pieces rendered inside custom rows */
 dialog.settings .wall-grid { margin: 2px 0 0; }
-/* <details> drop-downs (3D Wallpaper Engine, the icon options, Calendar's "Using Outlookâ€¦")
+/* <details> drop-downs (3D Wallpaper Engine, the icon options, Calendar's "Using Outlook…")
    slide open and shut like the settings sections do. */
 .engine-dd, .icon-opts, .cal-other { interpolate-size: allow-keywords; }
 .engine-dd::details-content, .icon-opts::details-content, .cal-other::details-content {
@@ -955,11 +965,11 @@ dialog.settings .wall-for { margin: 2px 0 8px; }
 #nightBtn { margin-left: 10px; }
 
 /* =====================================================================
-   Widgets â€” same glass as the app bar, a shade darker
+   Widgets — same glass as the app bar, a shade darker
    ===================================================================== */
 .widget-layer {
   position: fixed; inset: 0; z-index: 4; pointer-events: none;
-  /* One grid cell and the gap, set from the window height in widgets.js. A 2Ã—2 is two cells and a gap. */
+  /* One grid cell and the gap, set from the window height in widgets.js. A 2×2 is two cells and a gap. */
   --wu: 81px;
   --wg: 18px;
 }
@@ -989,7 +999,7 @@ dialog.settings .wall-for { margin: 2px 0 8px; }
   transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease;
 }
 .widget.just-added { animation: pop .45s cubic-bezier(.2,.8,.2,1); }
-/* Press and hold to pick a widget up: it sinks in a little while you hold (widgets.js â†’ holdToLift) */
+/* Press and hold to pick a widget up: it sinks in a little while you hold (widgets.js → holdToLift) */
 .widget.holding {
   transform: scale(.97); transform-origin: center;
   box-shadow: 0 4px 14px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.06);
@@ -1222,7 +1232,7 @@ body.dragging-widget { user-select: none; cursor: grabbing; }
 .widget-layer.hidden-widgets .widget { pointer-events: none; }
 
 /* =====================================================================
-   Search â€” same glass as the app bar, springy motion
+   Search — same glass as the app bar, springy motion
    ===================================================================== */
 .search {
   --spring: cubic-bezier(.3, 1.42, .45, 1);
@@ -1448,7 +1458,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .fd-empty { margin: 6px; font-size: 13px; color: rgba(255,255,255,.55); }
 .widget.fd-over { box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 18px 40px rgba(0,0,0,.35); }
 
-/* Four sizes, shared by every widget. Two 2Ã—2 side by side make a 2Ã—4, and 6Ã—4 matches 4Ã—4 in height. */
+/* Four sizes, shared by every widget. Two 2×2 side by side make a 2×4, and 6×4 matches 4×4 in height. */
 .widget.size-2x2 { width: calc(2 * var(--wu) + var(--wg)); height: calc(2 * var(--wu) + var(--wgy, var(--wg))); }
 .widget.size-4x2 { width: calc(4 * var(--wu) + 3 * var(--wg)); height: calc(2 * var(--wu) + var(--wgy, var(--wg))); }
 .widget.size-2x4 { width: calc(2 * var(--wu) + var(--wg)); height: calc(4 * var(--wu) + 3 * var(--wgy, var(--wg))); }
@@ -1714,7 +1724,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .wxw-hours:empty { display: none; }
 
 /* How each widget uses the four sizes. New widgets only need to fill .w-body. */
-/* 2Ã—2 and 2Ã—4 are one small widget tall; 4Ã—4 and 6Ã—4 are two. */
+/* 2×2 and 2×4 are one small widget tall; 4×4 and 6×4 are two. */
 .widget.size-2x2 .wxw-temp { margin-top: 2px; font-size: 40px; }
 .widget.size-2x2 .wxw-name, .widget.size-2x2 .wxw-cond { font-size: 13px; }
 .widget.size-2x2 .wxw-top { grid-template-columns: 1fr; gap: 4px; }
@@ -1816,7 +1826,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 
 
 /* ---------- Calendar (weekly / monthly) ---------- */
-/* Sized from the widget itself (cqmin), so the same design works at 4Ã—4, 2Ã—4 and 2Ã—2. */
+/* Sized from the widget itself (cqmin), so the same design works at 4×4, 2×4 and 2×2. */
 .cal { flex: 1; min-height: 0; container-type: size; display: flex; flex-direction: column; color: #fff; }
 .cal > * { flex: none; --u: min(1cqw, 1.45cqh); } /* one design unit, from the widget's size */
 .cal-top { display: flex; align-items: center; gap: calc(var(--u) * 3); }
@@ -1879,8 +1889,8 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .cal[data-view="month"] .cal-d i { bottom: calc(var(--u) * -.4); width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); margin-left: calc(var(--u) * -.55); }
 .cal[data-view="month"] .cal-d.sel.marked i { background: #1d1d1f; } /* the dot sits inside the white square here */
 .cal[data-view="month"] .cal-foot { padding-top: calc(var(--u) * 2); }
-/* Short widgets (2Ã—4): drop the footer, the week fills the space */
-/* Short (2Ã—4): no tabs bar or footer (switch views in settings), the week fills the space */
+/* Short widgets (2×4): drop the footer, the week fills the space */
+/* Short (2×4): no tabs bar or footer (switch views in settings), the week fills the space */
 @container (max-height: 170px) {
   .cal > * { --u: min(1cqw, 2.1cqh); }
   .cal-top, .cal-foot { display: none; }
@@ -1888,14 +1898,14 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
   .cal[data-view="month"] .cal-head { display: none; }
   .cal[data-view="month"] .cal-days { --u: min(1cqw, 1.25cqh); }
 }
-/* Small (2Ã—2): no tabs bar, everything a little larger (switch views in settings) */
+/* Small (2×2): no tabs bar, everything a little larger (switch views in settings) */
 @container (max-width: 220px) {
   .cal > * { --u: 1.32cqw; }
   .cal-top { display: none; }
   .cal-head { margin-top: 0; }
 }
 
-/* "Frost": the calendar's own (default) theme â€” frosted grey glass */
+/* "Frost": the calendar's own (default) theme — frosted grey glass */
 .widget.type-calendar.theme-own {
   background: linear-gradient(150deg, rgba(226,226,230,.82) 0%, rgba(184,184,189,.84) 50%, rgba(148,148,154,.88) 100%);
   border-color: rgba(255,255,255,.4);
@@ -1907,7 +1917,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 
 
 /* ---------- Pomodoro ---------- */
-/* Sized from the widget (cq units): the same design at 2Ã—2, 2Ã—4 and 4Ã—4. */
+/* Sized from the widget (cq units): the same design at 2×2, 2×4 and 4×4. */
 .type-pomodoro .w-body { padding: 0; }
 .pm {
   --u: 1cqmin; --accent: #3393f8; flex: 1; min-height: 0; container-type: size; position: relative;
@@ -1947,7 +1957,7 @@ dialog.settings .s-custom:has(.s-select) { display: flex !important; align-items
 .pm-skip:hover { color: #fff; }
 .pm-skip:hover svg { transform: translateX(calc(var(--u) * 1)); }
 .pm-task, .pm-meta { display: none; }
-/* Tall sizes (4Ã—4): room for the focus task and today's count */
+/* Tall sizes (4×4): room for the focus task and today's count */
 @container (min-height: 260px) {
   .pm > * { --u: min(.8cqw, .8cqh); }
   .pm-task:not([hidden]) {
@@ -2419,7 +2429,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .widget.type-forecast.size-2x4 .wx2-day { font-size: calc(var(--u) * 4); }
 .widget.type-forecast.size-2x2 .wx2-icon { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
 
-/* Weather 2Ã—2: more air. Place and icon on top, the temperature, then condition and range at the bottom. */
+/* Weather 2×2: more air. Place and icon on top, the temperature, then condition and range at the bottom. */
 .widget.type-forecast.size-2x2 .wx2 { --u: min(1.9cqw, 1.9cqh); padding: calc(var(--u) * 6.5); }
 .widget.type-forecast.size-2x2 .wx2-top {
   display: grid; height: 100%; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr auto auto;
@@ -2433,7 +2443,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .widget.type-forecast.size-2x2 .wx2-cond { grid-area: cond; text-align: left; font-size: calc(var(--u) * 4.2); }
 .widget.type-forecast.size-2x2 .wx2-hl { grid-area: hl; text-align: left; font-size: calc(var(--u) * 3.9); margin-top: calc(var(--u) * 1); }
 
-/* Weather 2Ã—4: fewer, roomier pieces â€” two tiles and three days. */
+/* Weather 2×4: fewer, roomier pieces — two tiles and three days. */
 .widget.type-forecast.size-2x4 .wx2 { padding: calc(var(--u) * 6.5) calc(var(--u) * 6.5); gap: calc(var(--u) * 4.5); }
 .widget.type-forecast.size-2x4 .wx2-tile:nth-child(n + 3) { display: none; }
 .widget.type-forecast.size-2x4 .wx2-tile { padding: calc(var(--u) * 3.2) calc(var(--u) * 3.6); gap: calc(var(--u) * .8); }
@@ -2532,7 +2542,7 @@ dialog.w-connect::backdrop { background: rgba(0, 8, 10, .3); }
 .nw-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .widget.size-2x4 .nw-count, .widget.size-2x2 .nw-count { display: none; }
 
-/* Settings â†’ Show date off */
+/* Settings → Show date off */
 body.no-date #dateText { display: none; }
 body.no-date .wx-sep { display: none; }
 
@@ -2548,7 +2558,7 @@ body.no-date .wx-sep { display: none; }
 .widget-card:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .toggle::after { transition-duration: .01s; } }
 
-/* Weather 4Ã—2: the same room on every side, a little less packed */
+/* Weather 4×2: the same room on every side, a little less packed */
 .widget.type-forecast.size-4x2 .wx2 { --u: min(.92cqw, 1.6cqh); padding: calc(var(--u) * 5.4); gap: calc(var(--u) * 2.2); }
 .widget.type-forecast.size-4x2 .wx2-hours { padding-top: calc(var(--u) * 2.2); }
 
@@ -2634,7 +2644,7 @@ body.wall-light-bottom .continue-label { transition: color .5s ease, opacity .3s
 .tw-badge.prio::before { margin: 0; width: 8px; height: 8px; border-radius: 2px; }
 .tw-badge.prio.p-top::before { box-shadow: 0 -3px 0 -1px currentColor; }
 .tw-side { max-width: 52%; }
-/* second line: ref Â· who, then the badges */
+/* second line: ref · who, then the badges */
 .tw-meta { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
 .tw-meta .tw-sub { flex: 0 1 auto; min-width: 0; }
 .tw-meta .tw-badge { flex: none; }
@@ -2662,7 +2672,7 @@ body.wall-light-bottom .continue-label { transition: color .5s ease, opacity .3s
 /* ---------- built-in wallpapers cut out with a mask (the hills in front of the clock) ---------- */
 .wall-fg { -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: 50% 42%; mask-position: 50% 42%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
-/* ---------- clock colour (Settings â†’ Clock) ---------- */
+/* ---------- clock colour (Settings → Clock) ---------- */
 /* A chosen colour wins over the automatic dark text for light wallpapers. The clock runs from a
    lighter shade at the top through the colour to a deeper shade at the bottom, with a soft glow
    of the same colour, so it shines instead of looking flat. The date takes a light tint of it. */
@@ -2711,7 +2721,7 @@ dialog.settings .s-off { opacity: .35; filter: saturate(.4); }
 }
 .cc-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; border-radius: 50%; }
 
-/* Fade at the bottom (Settings â†’ Clock): the digits melt into the scene instead of
+/* Fade at the bottom (Settings → Clock): the digits melt into the scene instead of
    meeting the hills with a hard line. The digits' ink runs from .24em to 1.05em of the box
    (Oswald, line-height 1, .1em top padding); the fade never reaches fully clear before the
    digits end, so they are never cut, only faded. */
@@ -2721,7 +2731,7 @@ body:not(.clock-mini) .clock {
 }
 body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-image: none; }
 
-/* ---------- long hints tucked behind an â“˜ (settings-ui.js â†’ tidyHints) ---------- */
+/* ---------- long hints tucked behind an â“˜ (settings-ui.js → tidyHints) ---------- */
 .s-tipped { position: relative; }
 .s-tipped > .s-hint { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
 .s-info {
@@ -2789,11 +2799,11 @@ body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-ima
 .gm-item { position: relative; margin-bottom: 2px; }
 /* rounded rows: the hover sits inside the card like a pill, not edge to edge */
 .gm-row { display: block; padding: 9px 10px; border-radius: 12px; color: inherit; text-decoration: none; transition: background .15s ease, padding .15s ease; }
-/* room for the Ã— only while it shows */
+/* room for the × only while it shows */
 .gm-item:hover .gm-row, .gm-item:focus-within .gm-row { padding-right: 32px; }
 .gm-row:hover, .gm-row:focus-visible { background: rgba(127,127,127,.12); outline: none; }
 .gm-row:focus-visible { box-shadow: inset 0 0 0 2px rgba(66,133,244,.55); }
-/* One size for every address, small enough for most to fit; a longer one is cut off with â€¦ (the full address is in its tooltip) */
+/* One size for every address, small enough for most to fit; a longer one is cut off with … (the full address is in its tooltip) */
 .gm-mail { display: block; min-width: 0; font-size: 12px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-mail b { font-weight: 600; }
 .gm-mail span { opacity: .55; }
@@ -2817,7 +2827,7 @@ body.clock-fade-off:not(.clock-mini) .clock { -webkit-mask-image: none; mask-ima
 .type-gaccounts.theme-own .gm-title { color: #5f6368; }
 .fd-grid[hidden] { display: none; }
 
-/* ---------- "A new version is out" (app.js â†’ showUpdate) ---------- */
+/* ---------- "A new version is out" (app.js → showUpdate) ---------- */
 .upd-note {
   position: fixed; left: 16px; bottom: 16px; z-index: 30; box-sizing: border-box;
   width: min(340px, calc(100vw - 32px)); padding: 16px; border-radius: 22px;

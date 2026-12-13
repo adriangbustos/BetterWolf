@@ -1,5 +1,5 @@
 // JioHotstar adapter. JioHotstar is a single-page app whose page title and preview
-// tags say "JioHotstar - Watch TV Shows, Moviesâ€¦" on every page (and re-downloading
+// tags say "JioHotstar - Watch TV Shows, Movies…" on every page (and re-downloading
 // a page returns none at all), so names and artwork come from elsewhere:
 //   1. While you browse, every episode / movie card is remembered by its content id:
 //      its title (the artwork's alt text), "S20 E81" and its thumbnail.
@@ -37,7 +37,7 @@
   const unslug = (s) => { try { s = decodeURIComponent(s); } catch { /* keep */ } return W.clean(s.replace(/-/g, ' ')).replace(/\b\w/g, (c) => c.toUpperCase()); };
   // Cards use small (124px tall) images; ask for a 640px-wide one instead.
   const bigger = (src) => src.replace(/\/image\/upload\/[^/]*\//, '/image/upload/f_auto,w_640/');
-  const seText = (t) => { const m = String(t || '').match(/\bS(\d+)\s*[Â·.:]?\s*E(\d+)\b/); return m ? { season: +m[1], episode: +m[2] } : null; };
+  const seText = (t) => { const m = String(t || '').match(/\bS(\d+)\s*[·.:]?\s*E(\d+)\b/); return m ? { season: +m[1], episode: +m[2] } : null; };
 
   /* ---------- 1. remember cards while browsing ---------- */
   let saveTimer = null;
